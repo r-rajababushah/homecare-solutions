@@ -166,7 +166,7 @@
     applyFilter();
   });
 
-  // Service Card Strip selector (matches original HomePage interaction)
+  // Service Card Strip selector + Top Problems pills + Mobile WA sync + 60fps scroll physics
   var strip = document.querySelector("[data-service-strip]");
   var panel = document.querySelector("[data-selected-service-panel]");
   if (strip && panel) {
@@ -174,39 +174,132 @@
     var titleEl = panel.querySelector("[data-selected-title]");
     var waEl = panel.querySelector("[data-selected-wa]");
     var guideEl = panel.querySelector("[data-selected-guide]");
+    var pillsEl = panel.querySelector("[data-selected-problems]");
+    var progressBar = document.querySelector("[data-strip-progress]");
+    var mobileWaEl = document.querySelector("[data-mobile-wa]");
+    var activeCard = null;
+    var prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function selectCard(card) {
-      if (!card) return;
+    function updateProgressAndPhysics() {
+      var bounds = strip.getBoundingClientRect();
+      var center = bounds.left + bounds.width / 2;
+      var maxScroll = Math.max(1, strip.scrollWidth - strip.clientWidth);
+      var ratio = Math.min(1, Math.max(0, strip.scrollLeft / maxScroll));
+
+      if (progressBar) {
+        // Bar width is 22%, so translate range across track is 0..354.5% of bar width
+        var barWidthPct = Math.max(18, Math.min(100, (strip.clientWidth / Math.max(1, strip.scrollWidth)) * 100));
+        progressBar.style.width = barWidthPct + "%";
+        var maxShift = ((100 - barWidthPct) / barWidthPct) * 100;
+        progressBar.style.setProperty("--progress-x", (ratio * maxShift).toFixed(2) + "%");
+      }
+
+      if (prefersReduced) return;
+
+      cards.forEach(function (card) {
+        var r = card.getBoundingClientRect();
+        var cardCenter = r.left + r.width / 2;
+        var norm = (cardCenter - center) / Math.max(260, bounds.width * 0.55);
+        var clamped = Math.max(-1.4, Math.min(1.4, norm));
+        var absDist = Math.min(1, Math.abs(clamped));
+        var isCurrent = card === activeCard;
+
+        var scale = isCurrent ? 1 : 0.99 - absDist * 0.035;
+        var opacity = isCurrent ? 1 : Math.max(0.68, 0.92 - absDist * 0.24);
+        var tilt = Math.max(-2.6, Math.min(2.6, -clamped * 2.2));
+        var imgX = Math.max(-10, Math.min(10, clamped * 8));
+
+        card.style.setProperty("--card-scale", scale.toFixed(3));
+        card.style.setProperty("--card-opacity", opacity.toFixed(3));
+        card.style.setProperty("--card-tilt", tilt.toFixed(2) + "deg");
+        card.style.setProperty("--card-img-x", imgX.toFixed(2) + "px");
+      });
+    }
+
+    function renderProblemPills(card) {
+      if (!pillsEl) return;
+      var raw = card.getAttribute("data-problems") || "[]";
+      var items = [];
+      try {
+        items = JSON.parse(raw);
+      } catch (_err) {
+        items = [];
+      }
+      pillsEl.innerHTML = "";
+      items.forEach(function (entry) {
+        var a = document.createElement("a");
+        a.className = "problem-pill";
+        a.href = entry.href;
+        a.textContent = entry.label;
+        pillsEl.appendChild(a);
+      });
+    }
+
+    function selectCard(card, animate) {
+      if (!card || card === activeCard) return;
+      activeCard = card;
+
       cards.forEach(function (c) {
         var isCurrent = c === card;
         c.classList.toggle("is-active", isCurrent);
         var btn = c.querySelector(".service-card-trigger");
         if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
       });
+
       var name = card.getAttribute("data-name") || "Appliance Repair";
       var guideHref = card.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
+      var waUrl =
+        "https://wa.me/" +
+        window.HOMECARE_CONFIG.whatsappNumber +
+        "?text=" +
+        encodeURIComponent("Hi, I need help with " + name + ".");
 
       if (titleEl) titleEl.textContent = name;
-      if (waEl) {
-        waEl.href =
-          "https://wa.me/" +
-          window.HOMECARE_CONFIG.whatsappNumber +
-          "?text=" +
-          encodeURIComponent("Hi, I need help with " + name + ".");
+      if (waEl) waEl.href = waUrl;
+      if (guideEl) guideEl.href = guideHref;
+
+      // Sync sticky mobile bottom bar WhatsApp link + subtle pulse feedback
+      if (mobileWaEl) {
+        mobileWaEl.href = waUrl;
+        if (animate && !prefersReduced) {
+          mobileWaEl.classList.remove("is-synced");
+          void mobileWaEl.offsetWidth;
+          mobileWaEl.classList.add("is-synced");
+        }
       }
-      if (guideEl) {
-        guideEl.href = guideHref;
+
+      renderProblemPills(card);
+
+      if (animate && !prefersReduced) {
+        panel.classList.remove("is-switching");
+        void panel.offsetWidth;
+        panel.classList.add("is-switching");
       }
+
+      updateProgressAndPhysics();
     }
 
     cards.forEach(function (card) {
       var btn = card.querySelector(".service-card-trigger");
       if (btn) {
         btn.addEventListener("click", function () {
-          selectCard(card);
+          selectCard(card, true);
+          card.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", inline: "center", block: "nearest" });
         });
       }
     });
+
+    // Subtle desktop spotlight tracking inside selected service panel
+    if (!prefersReduced) {
+      panel.addEventListener("pointermove", function (e) {
+        var rect = panel.getBoundingClientRect();
+        var x = ((e.clientX - rect.left) / rect.width) * 100;
+        var y = ((e.clientY - rect.top) / rect.height) * 100;
+        panel.style.setProperty("--mx", x.toFixed(1) + "%");
+        panel.style.setProperty("--my", y.toFixed(1) + "%");
+      });
+    }
 
     var rafId = 0;
     strip.addEventListener(
@@ -214,6 +307,7 @@
       function () {
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = window.requestAnimationFrame(function () {
+          updateProgressAndPhysics();
           var bounds = strip.getBoundingClientRect();
           var center = bounds.left + bounds.width / 2;
           var best = null;
@@ -226,13 +320,41 @@
               best = card;
             }
           });
-          if (best) selectCard(best);
+          if (best && best !== activeCard) {
+            selectCard(best, true);
+          }
         });
       },
       { passive: true }
     );
+    window.addEventListener("resize", updateProgressAndPhysics, { passive: true });
 
-    if (cards.length > 0) selectCard(cards[0]);
+    if (cards.length > 0) selectCard(cards[0], false);
+  }
+
+  // Smooth once-only scroll reveal for below-the-fold sections
+  var revealEls = document.querySelectorAll(".reveal");
+  if (revealEls.length > 0) {
+    if ("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      var revObs = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-revealed");
+              revObs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      revealEls.forEach(function (el) {
+        revObs.observe(el);
+      });
+    } else {
+      revealEls.forEach(function (el) {
+        el.classList.add("is-revealed");
+      });
+    }
   }
 
   // Optional URL query preselection on book.html (?service=..., ?service_id=..., ?area=..., ?issue=...)
