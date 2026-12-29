@@ -332,6 +332,88 @@
     if (cards.length > 0) selectCard(cards[0], false);
   }
 
+  // Expanded Service Areas filter + live search + custom WhatsApp fallback
+  var areaSearch = document.querySelector("[data-area-search]");
+  var areaTabs = Array.prototype.slice.call(document.querySelectorAll("[data-area-tab]"));
+  var districtCards = Array.prototype.slice.call(document.querySelectorAll("[data-district]"));
+  var areaCountEl = document.querySelector("[data-area-count]");
+  var areaEmptyEl = document.querySelector("[data-area-empty]");
+  var areaEmptyText = document.querySelector("[data-area-empty-text]");
+  var areaEmptyWa = document.querySelector("[data-area-empty-wa]");
+  if (districtCards.length > 0 && (areaSearch || areaTabs.length > 0)) {
+    var activeDistrict = "all";
+    var totalAreaChips = document.querySelectorAll("[data-area-chip]").length;
+
+    function filterAreas() {
+      var q = areaSearch ? areaSearch.value.trim().toLowerCase() : "";
+      var visibleTotal = 0;
+
+      districtCards.forEach(function (card) {
+        var district = card.getAttribute("data-district") || "";
+        var matchDistrict = activeDistrict === "all" || district === activeDistrict;
+        var chips = Array.prototype.slice.call(card.querySelectorAll("[data-area-chip]"));
+        var visibleInCard = 0;
+
+        chips.forEach(function (chip) {
+          var hay = (chip.getAttribute("data-search") || chip.textContent || "").toLowerCase();
+          var show = matchDistrict && (!q || hay.indexOf(q) !== -1);
+          chip.classList.toggle("is-hidden", !show);
+          if (show) visibleInCard += 1;
+        });
+
+        card.classList.toggle("is-hidden", !matchDistrict || (q && visibleInCard === 0));
+        visibleTotal += visibleInCard;
+      });
+
+      if (areaCountEl) {
+        areaCountEl.textContent = q
+          ? "Showing " + visibleTotal + " of " + totalAreaChips + " Kathmandu Valley areas"
+          : activeDistrict === "all"
+            ? totalAreaChips + "+ Kathmandu Valley areas covered"
+            : visibleTotal + " areas in " + activeDistrict.charAt(0).toUpperCase() + activeDistrict.slice(1);
+      }
+
+      if (areaEmptyEl) {
+        var showEmpty = q.length > 0 && visibleTotal === 0;
+        areaEmptyEl.classList.toggle("show", showEmpty);
+        if (showEmpty) {
+          var typed = areaSearch ? areaSearch.value.trim() : "";
+          if (areaEmptyText) {
+            areaEmptyText.textContent =
+              'No exact match for "' + typed + '" — we still cover most nearby chowks in Kathmandu Valley.';
+          }
+          if (areaEmptyWa) {
+            areaEmptyWa.href =
+              "https://wa.me/" +
+              window.HOMECARE_CONFIG.whatsappNumber +
+              "?text=" +
+              encodeURIComponent(
+                "Hi, do you have a technician available in " + typed + " (Kathmandu Valley) today?"
+              );
+          }
+        }
+      }
+    }
+
+    if (areaSearch) {
+      areaSearch.addEventListener("input", filterAreas);
+    }
+
+    areaTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        activeDistrict = tab.getAttribute("data-area-tab") || "all";
+        areaTabs.forEach(function (t) {
+          var isCur = t === tab;
+          t.classList.toggle("active", isCur);
+          t.setAttribute("aria-pressed", String(isCur));
+        });
+        filterAreas();
+      });
+    });
+
+    filterAreas();
+  }
+
   // Smooth once-only scroll reveal for below-the-fold sections
   var revealEls = document.querySelectorAll(".reveal");
   if (revealEls.length > 0) {
