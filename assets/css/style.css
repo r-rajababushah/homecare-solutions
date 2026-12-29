@@ -553,6 +553,7 @@ a.brand-chip:hover {
 
 .district-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  align-items: start;
 }
 .district-card {
   background: var(--paper); border: 1px solid var(--line);
@@ -560,11 +561,45 @@ a.brand-chip:hover {
   display: flex; flex-direction: column; gap: 12px;
 }
 .district-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding-bottom: 10px; border-bottom: 1px solid var(--line-soft);
 }
-.district-head h3 { margin: 0; font-size: 1.04rem; color: var(--ink); }
-.district-head span { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.district-head-info { min-width: 0; }
+.district-head h3 { margin: 0 0 2px; font-size: 1.04rem; color: var(--ink); }
+.district-head span { display: block; font-size: 0.77rem; font-weight: 600; color: var(--muted); }
+.district-toggle {
+  flex-shrink: 0; padding: 5px 11px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line); background: var(--white); color: var(--brand-primary);
+  font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  transition: background var(--ease), border-color var(--ease), color var(--ease);
+}
+.district-toggle:hover { background: var(--badge-bg); border-color: #c2d7fa; }
+.district-pills-wrap {
+  position: relative;
+  max-height: 176px;
+  overflow: hidden;
+  transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.district-pills-wrap::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0) 0%, var(--paper) 100%);
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.district-card.is-expanded .district-pills-wrap {
+  max-height: 1400px;
+}
+.district-card.is-expanded .district-pills-wrap::after,
+.district-card.is-filtered .district-pills-wrap::after {
+  opacity: 0;
+}
+.district-card.is-filtered .district-pills-wrap {
+  max-height: none;
+}
+.district-card.is-filtered .district-toggle {
+  display: none;
+}
 .district-pills { display: flex; flex-wrap: wrap; gap: 7px; }
 .area-chip {
   display: inline-flex; align-items: center; gap: 4px;

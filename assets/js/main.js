@@ -332,7 +332,7 @@
     if (cards.length > 0) selectCard(cards[0], false);
   }
 
-  // Expanded Service Areas filter + live search + custom WhatsApp fallback
+  // Expanded Service Areas filter + live search + collapsible district cards + custom WhatsApp fallback
   var areaSearch = document.querySelector("[data-area-search]");
   var areaTabs = Array.prototype.slice.call(document.querySelectorAll("[data-area-tab]"));
   var districtCards = Array.prototype.slice.call(document.querySelectorAll("[data-district]"));
@@ -344,8 +344,20 @@
     var activeDistrict = "all";
     var totalAreaChips = document.querySelectorAll("[data-area-chip]").length;
 
+    // Wire per-card Show all / Collapse toggle buttons
+    districtCards.forEach(function (card) {
+      var btn = card.querySelector("[data-district-toggle]");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var expanded = card.classList.toggle("is-expanded");
+        btn.setAttribute("aria-expanded", String(expanded));
+        btn.textContent = expanded ? "Collapse" : "Show all";
+      });
+    });
+
     function filterAreas() {
       var q = areaSearch ? areaSearch.value.trim().toLowerCase() : "";
+      var isFiltering = q.length > 0 || activeDistrict !== "all";
       var visibleTotal = 0;
 
       districtCards.forEach(function (card) {
@@ -361,6 +373,7 @@
           if (show) visibleInCard += 1;
         });
 
+        card.classList.toggle("is-filtered", isFiltering);
         card.classList.toggle("is-hidden", !matchDistrict || (q && visibleInCard === 0));
         visibleTotal += visibleInCard;
       });
