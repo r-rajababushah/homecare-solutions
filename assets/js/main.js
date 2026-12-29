@@ -166,46 +166,33 @@
     applyFilter();
   });
 
-  // Interactive Service Showcase Strip (inspired by HomeCare Solutions Frontend)
+  // Service Card Strip selector (matches original HomePage interaction)
   var strip = document.querySelector("[data-service-strip]");
   var panel = document.querySelector("[data-selected-service-panel]");
   if (strip && panel) {
     var cards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
     var titleEl = panel.querySelector("[data-selected-title]");
-    var descEl = panel.querySelector("[data-selected-desc]");
-    var bookEl = panel.querySelector("[data-selected-book]");
     var waEl = panel.querySelector("[data-selected-wa]");
     var guideEl = panel.querySelector("[data-selected-guide]");
-    var prevBtn = document.querySelector("[data-strip-prev]");
-    var nextBtn = document.querySelector("[data-strip-next]");
 
     function selectCard(card) {
       if (!card) return;
       cards.forEach(function (c) {
         var isCurrent = c === card;
         c.classList.toggle("is-active", isCurrent);
-        var btn = c.querySelector(".showcase-card-trigger");
+        var btn = c.querySelector(".service-card-trigger");
         if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
       });
       var name = card.getAttribute("data-name") || "Appliance Repair";
-      var desc = card.getAttribute("data-desc") || "";
-      var guideHref = card.getAttribute("data-guide") || "#services";
-      var serviceId = card.getAttribute("data-service-id") || "";
+      var guideHref = card.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
 
       if (titleEl) titleEl.textContent = name;
-      if (descEl) descEl.textContent = desc;
-      if (bookEl) {
-        bookEl.href =
-          "book.html?service=" +
-          encodeURIComponent(name) +
-          (serviceId ? "&service_id=" + encodeURIComponent(serviceId) : "");
-      }
       if (waEl) {
         waEl.href =
           "https://wa.me/" +
           window.HOMECARE_CONFIG.whatsappNumber +
           "?text=" +
-          encodeURIComponent("Hi HomeCare Solutions Nepal, I need help with " + name + ".");
+          encodeURIComponent("Hi, I need help with " + name + ".");
       }
       if (guideEl) {
         guideEl.href = guideHref;
@@ -213,25 +200,13 @@
     }
 
     cards.forEach(function (card) {
-      var btn = card.querySelector(".showcase-card-trigger");
+      var btn = card.querySelector(".service-card-trigger");
       if (btn) {
         btn.addEventListener("click", function () {
           selectCard(card);
-          card.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
         });
       }
     });
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        strip.scrollBy({ left: -320, behavior: "smooth" });
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        strip.scrollBy({ left: 320, behavior: "smooth" });
-      });
-    }
 
     var rafId = 0;
     strip.addEventListener(
