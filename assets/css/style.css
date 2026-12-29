@@ -312,6 +312,7 @@ li { margin-bottom: 0.38em; }
 .service-card:nth-child(2) { animation-delay: 0.04s; }
 .service-card:nth-child(3) { animation-delay: 0.08s; }
 .service-card:nth-child(4) { animation-delay: 0.12s; }
+.service-card.is-clone { animation: none; }
 .service-card:hover {
   --card-opacity: 1;
   box-shadow: var(--shadow-md);

@@ -166,11 +166,11 @@
     applyFilter();
   });
 
-  // Service Card Strip selector + Top Problems pills + Mobile WA sync + 60fps scroll physics
+  // Infinite-loop Service Card Strip + Top Problems pills + 60fps scroll physics
   var strip = document.querySelector("[data-service-strip]");
   var panel = document.querySelector("[data-selected-service-panel]");
   if (strip && panel) {
-    var cards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
+    var realCards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
     var titleEl = panel.querySelector("[data-selected-title]");
     var waEl = panel.querySelector("[data-selected-wa]");
     var guideEl = panel.querySelector("[data-selected-guide]");
@@ -179,35 +179,122 @@
     var prevBtn = document.querySelector("[data-strip-prev]");
     var nextBtn = document.querySelector("[data-strip-next]");
     var activeCard = null;
+    var activeIndex = 0;
+    var isWrapping = false;
+    var setWidth = 0;
+    var leadingClones = [];
+    var trailingClones = [];
+    var allCards = realCards;
     var prefersReduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function makeClone(card, idx, isEdge) {
+      var clone = card.cloneNode(true);
+      clone.classList.add("is-clone");
+      clone.classList.remove("is-active");
+      clone.setAttribute("aria-hidden", "true");
+      clone.setAttribute("data-clone", "true");
+      clone.setAttribute("data-real-index", String(idx));
+      var btn = clone.querySelector(".service-card-trigger");
+      if (btn) {
+        btn.setAttribute("tabindex", "-1");
+        btn.setAttribute("aria-pressed", "false");
+      }
+      var img = clone.querySelector("img");
+      if (img && isEdge) {
+        img.setAttribute("loading", "eager");
+      }
+      return clone;
+    }
+
+    if (realCards.length > 1) {
+      var leadFrag = document.createDocumentFragment();
+      var trailFrag = document.createDocumentFragment();
+      realCards.forEach(function (card, i) {
+        card.setAttribute("data-real-index", String(i));
+        var lc = makeClone(card, i, i >= realCards.length - 4);
+        var tc = makeClone(card, i, i < 4);
+        leadingClones.push(lc);
+        trailingClones.push(tc);
+        leadFrag.appendChild(lc);
+        trailFrag.appendChild(tc);
+      });
+      strip.insertBefore(leadFrag, realCards[0]);
+      strip.appendChild(trailFrag);
+      allCards = leadingClones.concat(realCards, trailingClones);
+    }
+
+    function measureSetWidth() {
+      if (realCards.length > 1 && leadingClones.length > 0) {
+        setWidth = realCards[0].offsetLeft - leadingClones[0].offsetLeft;
+      } else {
+        setWidth = 0;
+      }
+      return setWidth;
+    }
+
+    function jumpScrollLeft(targetX) {
+      isWrapping = true;
+      var prevSnap = strip.style.scrollSnapType;
+      var prevBehavior = strip.style.scrollBehavior;
+      strip.style.scrollSnapType = "none";
+      strip.style.scrollBehavior = "auto";
+      strip.scrollLeft = targetX;
+      void strip.offsetLeft;
+      strip.style.scrollSnapType = prevSnap;
+      strip.style.scrollBehavior = prevBehavior;
+      isWrapping = false;
+    }
+
+    function normalizeToMiddle(force) {
+      if (setWidth <= 0) return;
+      var x = strip.scrollLeft;
+      var minX = force ? setWidth * 0.5 : setWidth * 0.15;
+      var maxX = force ? setWidth * 1.5 : setWidth * 1.85;
+      if (x < minX) {
+        var curIdx = activeCard ? allCards.indexOf(activeCard) : -1;
+        jumpScrollLeft(x + setWidth);
+        if (curIdx >= 0 && curIdx + realCards.length < allCards.length) {
+          activeCard = allCards[curIdx + realCards.length];
+        }
+      } else if (x >= maxX) {
+        var curIdx2 = activeCard ? allCards.indexOf(activeCard) : -1;
+        jumpScrollLeft(x - setWidth);
+        if (curIdx2 >= realCards.length) {
+          activeCard = allCards[curIdx2 - realCards.length];
+        }
+      }
+    }
 
     function updateProgressAndPhysics() {
       var bounds = strip.getBoundingClientRect();
       var center = bounds.left + bounds.width / 2;
-      var maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
-      var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, strip.scrollLeft / maxScroll)) : 0;
 
-      if (prevBtn) prevBtn.classList.toggle("is-disabled", strip.scrollLeft <= 4);
-      if (nextBtn) nextBtn.classList.toggle("is-disabled", strip.scrollLeft >= maxScroll - 4);
+      if (prevBtn) prevBtn.classList.remove("is-disabled");
+      if (nextBtn) nextBtn.classList.remove("is-disabled");
 
       if (progressBar) {
-        // Bar width scales to visible portion of strip
-        var barWidthPct = Math.max(18, Math.min(100, (strip.clientWidth / Math.max(1, strip.scrollWidth)) * 100));
-        progressBar.style.width = barWidthPct + "%";
+        var barWidthPct = realCards.length > 1 ? Math.max(12, Math.min(30, 100 / realCards.length * 1.8)) : 100;
+        var ratio = 0;
+        if (setWidth > 0) {
+          var realPos = (((strip.scrollLeft - setWidth) % setWidth) + setWidth) % setWidth;
+          ratio = realPos / setWidth;
+        }
+        progressBar.style.width = barWidthPct.toFixed(2) + "%";
         var maxShift = barWidthPct < 100 ? ((100 - barWidthPct) / barWidthPct) * 100 : 0;
         progressBar.style.setProperty("--progress-x", (ratio * maxShift).toFixed(2) + "%");
       }
 
       if (prefersReduced) return;
 
-      cards.forEach(function (card) {
+      allCards.forEach(function (card) {
         var r = card.getBoundingClientRect();
+        if (r.right < bounds.left - 360 || r.left > bounds.right + 360) return;
         var cardCenter = r.left + r.width / 2;
         var norm = (cardCenter - center) / Math.max(260, bounds.width * 0.55);
         var clamped = Math.max(-1.4, Math.min(1.4, norm));
         var absDist = Math.min(1, Math.abs(clamped));
-        var isCurrent = card === activeCard;
+        var isCurrent = Number(card.getAttribute("data-real-index")) === activeIndex;
 
         var scale = isCurrent ? 1 : 0.99 - absDist * 0.035;
         var opacity = isCurrent ? 1 : Math.max(0.68, 0.92 - absDist * 0.24);
@@ -241,18 +328,30 @@
     }
 
     function selectCard(card, animate) {
-      if (!card || card === activeCard) return;
+      if (!card) return;
+      var nextRealIdx = Number(card.getAttribute("data-real-index"));
+      if (isNaN(nextRealIdx)) nextRealIdx = 0;
+      var changedService = activeCard === null || nextRealIdx !== activeIndex;
       activeCard = card;
+      activeIndex = nextRealIdx;
 
-      cards.forEach(function (c) {
-        var isCurrent = c === card;
+      allCards.forEach(function (c) {
+        var isCurrent = Number(c.getAttribute("data-real-index")) === activeIndex;
         c.classList.toggle("is-active", isCurrent);
-        var btn = c.querySelector(".service-card-trigger");
-        if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
+        if (!c.hasAttribute("data-clone")) {
+          var btn = c.querySelector(".service-card-trigger");
+          if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
+        }
       });
 
-      var name = card.getAttribute("data-name") || "Appliance Repair";
-      var guideHref = card.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
+      if (!changedService) {
+        updateProgressAndPhysics();
+        return;
+      }
+
+      var sourceCard = realCards[activeIndex] || card;
+      var name = sourceCard.getAttribute("data-name") || "Appliance Repair";
+      var guideHref = sourceCard.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
       var waUrl =
         "https://wa.me/" +
         window.HOMECARE_CONFIG.whatsappNumber +
@@ -263,7 +362,7 @@
       if (waEl) waEl.href = waUrl;
       if (guideEl) guideEl.href = guideHref;
 
-      renderProblemPills(card);
+      renderProblemPills(sourceCard);
 
       if (animate && !prefersReduced) {
         panel.classList.remove("is-switching");
@@ -275,9 +374,13 @@
     }
 
     function stepStrip(dir) {
-      var idx = cards.indexOf(activeCard);
-      var nextIdx = idx < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, idx + dir));
-      var target = cards[nextIdx];
+      normalizeToMiddle(true);
+      var idx = allCards.indexOf(activeCard);
+      if (idx < 0) idx = realCards.length > 0 ? allCards.indexOf(realCards[0]) : 0;
+      var targetIdx = idx + dir;
+      if (targetIdx < 0) targetIdx = 0;
+      if (targetIdx >= allCards.length) targetIdx = allCards.length - 1;
+      var target = allCards[targetIdx];
       if (!target) return;
       selectCard(target, true);
       target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", inline: "center", block: "nearest" });
@@ -293,7 +396,7 @@
       else if (e.key === "ArrowLeft") { e.preventDefault(); stepStrip(-1); }
     });
 
-    cards.forEach(function (card) {
+    allCards.forEach(function (card) {
       var btn = card.querySelector(".service-card-trigger");
       if (btn) {
         btn.addEventListener("click", function () {
@@ -315,18 +418,22 @@
     }
 
     var rafId = 0;
+    var settleTimer = 0;
     strip.addEventListener(
       "scroll",
       function () {
+        if (isWrapping) return;
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = window.requestAnimationFrame(function () {
+          normalizeToMiddle(false);
           updateProgressAndPhysics();
           var bounds = strip.getBoundingClientRect();
           var center = bounds.left + bounds.width / 2;
           var best = null;
           var bestDist = Infinity;
-          cards.forEach(function (card) {
+          allCards.forEach(function (card) {
             var r = card.getBoundingClientRect();
+            if (r.right < bounds.left - 200 || r.left > bounds.right + 200) return;
             var d = Math.abs(center - (r.left + r.width / 2));
             if (d < bestDist) {
               bestDist = d;
@@ -337,12 +444,32 @@
             selectCard(best, true);
           }
         });
+        if (settleTimer) clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () {
+          normalizeToMiddle(true);
+          updateProgressAndPhysics();
+        }, 150);
       },
       { passive: true }
     );
-    window.addEventListener("resize", updateProgressAndPhysics, { passive: true });
+    strip.addEventListener("scrollend", function () {
+      if (isWrapping) return;
+      normalizeToMiddle(true);
+      updateProgressAndPhysics();
+    });
+    window.addEventListener("resize", function () {
+      measureSetWidth();
+      normalizeToMiddle(true);
+      updateProgressAndPhysics();
+    }, { passive: true });
 
-    if (cards.length > 0) selectCard(cards[0], false);
+    if (realCards.length > 0) {
+      measureSetWidth();
+      if (setWidth > 0) {
+        jumpScrollLeft(setWidth);
+      }
+      selectCard(realCards[0], false);
+    }
   }
 
   // Expanded Service Areas filter + live search + collapsible district cards + custom WhatsApp fallback
