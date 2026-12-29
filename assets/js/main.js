@@ -186,7 +186,6 @@
     var waEl = panel.querySelector("[data-selected-wa]");
     var guideEl = panel.querySelector("[data-selected-guide]");
     var pillsEl = panel.querySelector("[data-selected-problems]");
-    var progressBar = document.querySelector("[data-strip-progress]");
     var prevBtn = document.querySelector("[data-strip-prev]");
     var nextBtn = document.querySelector("[data-strip-next]");
     var activeCard = null;
@@ -283,18 +282,6 @@
 
       if (prevBtn) prevBtn.classList.remove("is-disabled");
       if (nextBtn) nextBtn.classList.remove("is-disabled");
-
-      if (progressBar) {
-        var barWidthPct = realCards.length > 1 ? Math.max(12, Math.min(30, 100 / realCards.length * 1.8)) : 100;
-        var ratio = 0;
-        if (setWidth > 0) {
-          var realPos = (((strip.scrollLeft - setWidth) % setWidth) + setWidth) % setWidth;
-          ratio = realPos / setWidth;
-        }
-        progressBar.style.width = barWidthPct.toFixed(2) + "%";
-        var maxShift = barWidthPct < 100 ? ((100 - barWidthPct) / barWidthPct) * 100 : 0;
-        progressBar.style.setProperty("--progress-x", (ratio * maxShift).toFixed(2) + "%");
-      }
 
       if (prefersReduced) return;
 

@@ -447,20 +447,6 @@ html[data-theme="dark"] .service-card-trigger img {
   color: var(--muted); font-size: 0.87rem; line-height: 1.4;
 }
 
-/* Sleek Hairline Scroll Progress Track */
-.strip-progress {
-  position: relative; width: 100%; height: 3px;
-  margin: 0 0 12px; border-radius: var(--radius-pill);
-  background: rgba(95, 99, 104, 0.14); overflow: hidden;
-}
-.strip-progress-bar {
-  position: absolute; top: 0; left: 0; height: 100%; width: 22%;
-  border-radius: var(--radius-pill); background: var(--brand-primary);
-  transform: translate3d(var(--progress-x, 0%), 0, 0);
-  will-change: transform;
-  transition: transform 0.12s linear;
-}
-
 /* Selected Service Box + Top Problems Row + Spotlight Hover */
 .contact-panel {
   --mx: 50%;
@@ -1037,8 +1023,7 @@ a.brand-chip:hover {
   .service-card-img-wrap { height: clamp(174px, 47vw, 218px); }
   .service-card-trigger .service-card-name { padding: 9px 15px 2px; font-size: 1.04rem; }
   .service-card-sub { padding: 0 15px 10px; font-size: 0.85rem; }
-  .strip-progress { margin: 0 0 8px; }
-  .contact-panel { padding: 12px 15px; gap: 8px; border-radius: var(--radius-lg); }
+  .contact-panel { margin-top: 6px; padding: 12px 15px; gap: 8px; border-radius: var(--radius-lg); }
   .contact-panel-top { grid-template-columns: 1fr; gap: 8px; }
   .contact-eyebrow { margin-bottom: 2px; }
   .contact-panel h2 { margin: 0 0 2px; font-size: 1.3rem; }
