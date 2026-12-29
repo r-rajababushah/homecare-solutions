@@ -92,6 +92,31 @@
     );
   }
 
+  // Light / Dark theme toggle (persists in localStorage across all pages)
+  var themeBtns = document.querySelectorAll("[data-theme-toggle]");
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function syncThemeUI(isDark) {
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    if (themeMeta) themeMeta.setAttribute("content", isDark ? "#0f172a" : "#f8fafc");
+    themeBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("title", isDark ? "Light theme" : "Dark theme");
+    });
+  }
+  if (themeBtns.length > 0) {
+    var savedDark = false;
+    try { savedDark = localStorage.getItem("hc_theme") === "dark"; } catch (_e) { savedDark = false; }
+    syncThemeUI(savedDark);
+    themeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var nextDark = document.documentElement.getAttribute("data-theme") !== "dark";
+        syncThemeUI(nextDark);
+        try { localStorage.setItem("hc_theme", nextDark ? "dark" : "light"); } catch (_e) {}
+      });
+    });
+  }
+
   // Mobile menu drawer
   var toggle = document.querySelector("[data-nav-toggle]");
   var drawer = document.querySelector("[data-mobile-drawer]");
