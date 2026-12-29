@@ -28,7 +28,8 @@
     { "name": "Kalanki", "file": "appliance-repair-kalanki.html" },
     { "name": "Koteshwor", "file": "appliance-repair-koteshwor.html" },
     { "name": "Maharajgunj", "file": "appliance-repair-maharajgunj.html" },
-    { "name": "Thamel", "file": "appliance-repair-thamel.html" }
+    { "name": "Thamel", "file": "appliance-repair-thamel.html" },
+    { "name": "Kirtipur", "file": "appliance-repair-kirtipur.html" }
   ],
   "services": [
     { "id": 1, "key": "ac", "name": "AC Repair", "page": "services/ac-repair-kathmandu.html" },
