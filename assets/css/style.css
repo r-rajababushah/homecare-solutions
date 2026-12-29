@@ -424,7 +424,7 @@ html[data-theme="dark"] .service-card-trigger img {
   cursor: pointer; text-align: left; font-family: inherit;
 }
 .service-card-img-wrap {
-  width: 100%; height: clamp(160px, 34vw, 210px);
+  width: 100%; height: clamp(180px, 24vw, 236px);
   overflow: hidden; background: var(--cloud);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -439,18 +439,18 @@ html[data-theme="dark"] .service-card-trigger img {
   transform: translate3d(var(--card-img-x), 0, 0) scale(1.1);
 }
 .service-card-trigger .service-card-name {
-  display: block; padding: 14px 16px 4px;
+  display: block; padding: 12px 16px 3px;
   font-size: 1.08rem; font-weight: 800; color: var(--ink); line-height: 1.25;
 }
 .service-card-sub {
-  margin: 0; padding: 0 16px 16px;
-  color: var(--muted); font-size: 0.87rem; line-height: 1.45;
+  margin: 0; padding: 0 16px 13px;
+  color: var(--muted); font-size: 0.87rem; line-height: 1.4;
 }
 
 /* Sleek Hairline Scroll Progress Track */
 .strip-progress {
   position: relative; width: 100%; height: 3px;
-  margin: 4px 0 18px; border-radius: var(--radius-pill);
+  margin: 0 0 12px; border-radius: var(--radius-pill);
   background: rgba(95, 99, 104, 0.14); overflow: hidden;
 }
 .strip-progress-bar {
@@ -1012,15 +1012,16 @@ a.brand-chip:hover {
     padding-left: max(20px, env(safe-area-inset-left));
     padding-right: max(20px, env(safe-area-inset-right));
   }
-  .site-header { height: 64px; }
+  .site-header { height: 58px; }
   .header-inner { gap: 10px; }
   .nav-desktop { display: none; }
   .nav-toggle { display: inline-flex; }
   .lang-toggle { display: inline-flex; }
-  .section { padding: 36px 0; }
-  .home-hero-section { padding: 18px 0 36px; }
-  .home-heading { margin-bottom: 18px; }
-  .home-heading h1 { font-size: clamp(1.85rem, 6.2vw, 3.4rem); line-height: 1.08; margin-bottom: 10px; }
+  .section { padding: 34px 0; }
+  .home-hero-section { padding: 8px 0 22px; }
+  .home-heading { margin-bottom: 4px; }
+  .home-heading .kicker { margin-bottom: 5px; padding: 5px 10px; font-size: 10.5px; }
+  .home-heading h1 { font-size: clamp(1.72rem, 5.8vw, 3.2rem); line-height: 1.05; margin: 0; }
   .service-strip {
     width: auto;
     margin-left: calc(-1 * max(20px, env(safe-area-inset-left)));
@@ -1029,17 +1030,25 @@ a.brand-chip:hover {
     padding-right: max(20px, env(safe-area-inset-right));
     scroll-padding-inline: max(20px, env(safe-area-inset-left));
     gap: 14px;
-    padding-top: 10px;
-    padding-bottom: 16px;
+    padding-top: 5px;
+    padding-bottom: 9px;
   }
-  .service-card { flex-basis: min(272px, 74vw); }
-  .service-card-img-wrap { height: clamp(148px, 38vw, 186px); }
-  .contact-panel { padding: 20px 18px; gap: 16px; border-radius: var(--radius-lg); }
-  .contact-panel-top { grid-template-columns: 1fr; gap: 16px; }
-  .detail-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
-  .detail-actions .btn { min-height: 46px; padding: 10px 14px; font-size: 0.92rem; }
-  .detail-actions .btn-outline { grid-column: 1 / -1; min-height: 42px; padding: 9px 14px; font-size: 0.88rem; }
-  .contact-problems { gap: 10px; padding-top: 14px; }
+  .service-card { flex-basis: min(286px, 78vw); }
+  .service-card-img-wrap { height: clamp(174px, 47vw, 218px); }
+  .service-card-trigger .service-card-name { padding: 9px 15px 2px; font-size: 1.04rem; }
+  .service-card-sub { padding: 0 15px 10px; font-size: 0.85rem; }
+  .strip-progress { margin: 0 0 8px; }
+  .contact-panel { padding: 12px 15px; gap: 8px; border-radius: var(--radius-lg); }
+  .contact-panel-top { grid-template-columns: 1fr; gap: 8px; }
+  .contact-eyebrow { margin-bottom: 2px; }
+  .contact-panel h2 { margin: 0 0 2px; font-size: 1.3rem; }
+  .detail-phone { font-size: 0.92rem; }
+  .detail-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .detail-actions .btn { min-height: 41px; padding: 8px 12px; font-size: 0.9rem; }
+  .detail-actions .btn-outline { grid-column: 1 / -1; min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+  .contact-problems { gap: 5px; padding-top: 8px; }
+  .problem-pills { gap: 6px; }
+  .problem-pill { padding: 5px 11px; font-size: 0.8rem; }
   .area-search, .form-control { font-size: 16px; }
   .back-to-top { bottom: max(20px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); width: 40px; height: 40px; }
   .header-actions .btn { padding: 8px 13px; font-size: 0.8rem; }
