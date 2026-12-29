@@ -176,6 +176,8 @@
     var guideEl = panel.querySelector("[data-selected-guide]");
     var pillsEl = panel.querySelector("[data-selected-problems]");
     var progressBar = document.querySelector("[data-strip-progress]");
+    var prevBtn = document.querySelector("[data-strip-prev]");
+    var nextBtn = document.querySelector("[data-strip-next]");
     var mobileWaEl = document.querySelector("[data-mobile-wa]");
     var activeCard = null;
     var prefersReduced =
@@ -184,14 +186,17 @@
     function updateProgressAndPhysics() {
       var bounds = strip.getBoundingClientRect();
       var center = bounds.left + bounds.width / 2;
-      var maxScroll = Math.max(1, strip.scrollWidth - strip.clientWidth);
-      var ratio = Math.min(1, Math.max(0, strip.scrollLeft / maxScroll));
+      var maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, strip.scrollLeft / maxScroll)) : 0;
+
+      if (prevBtn) prevBtn.classList.toggle("is-disabled", strip.scrollLeft <= 4);
+      if (nextBtn) nextBtn.classList.toggle("is-disabled", strip.scrollLeft >= maxScroll - 4);
 
       if (progressBar) {
-        // Bar width is 22%, so translate range across track is 0..354.5% of bar width
+        // Bar width scales to visible portion of strip
         var barWidthPct = Math.max(18, Math.min(100, (strip.clientWidth / Math.max(1, strip.scrollWidth)) * 100));
         progressBar.style.width = barWidthPct + "%";
-        var maxShift = ((100 - barWidthPct) / barWidthPct) * 100;
+        var maxShift = barWidthPct < 100 ? ((100 - barWidthPct) / barWidthPct) * 100 : 0;
         progressBar.style.setProperty("--progress-x", (ratio * maxShift).toFixed(2) + "%");
       }
 
@@ -279,6 +284,25 @@
 
       updateProgressAndPhysics();
     }
+
+    function stepStrip(dir) {
+      var idx = cards.indexOf(activeCard);
+      var nextIdx = idx < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, idx + dir));
+      var target = cards[nextIdx];
+      if (!target) return;
+      selectCard(target, true);
+      target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", inline: "center", block: "nearest" });
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () { stepStrip(-1); });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () { stepStrip(1); });
+    }
+    strip.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); stepStrip(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stepStrip(-1); }
+    });
 
     cards.forEach(function (card) {
       var btn = card.querySelector(".service-card-trigger");
