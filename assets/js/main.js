@@ -178,7 +178,6 @@
     var progressBar = document.querySelector("[data-strip-progress]");
     var prevBtn = document.querySelector("[data-strip-prev]");
     var nextBtn = document.querySelector("[data-strip-next]");
-    var mobileWaEl = document.querySelector("[data-mobile-wa]");
     var activeCard = null;
     var prefersReduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -263,16 +262,6 @@
       if (titleEl) titleEl.textContent = name;
       if (waEl) waEl.href = waUrl;
       if (guideEl) guideEl.href = guideHref;
-
-      // Sync sticky mobile bottom bar WhatsApp link + subtle pulse feedback
-      if (mobileWaEl) {
-        mobileWaEl.href = waUrl;
-        if (animate && !prefersReduced) {
-          mobileWaEl.classList.remove("is-synced");
-          void mobileWaEl.offsetWidth;
-          mobileWaEl.classList.add("is-synced");
-        }
-      }
 
       renderProblemPills(card);
 
