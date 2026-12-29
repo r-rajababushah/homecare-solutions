@@ -30,6 +30,10 @@ BUSINESS_SAME_AS = [SITE_CONFIG["facebook"], SITE_CONFIG["instagram"]]
 TODAY = date.today().isoformat()
 FAVICON_VER = hashlib.sha256((BASE_DIR / "favicon.svg").read_bytes()).hexdigest()[:8]
 
+
+def asset_hash(rel_path: str) -> str:
+    return hashlib.sha256((BASE_DIR / rel_path).read_bytes()).hexdigest()[:8]
+
 CATEGORIES = {
     "gas-stove": {
         "label": "Gas Stove & Hob",
@@ -335,6 +339,9 @@ def generate_problems() -> int:
         by_cat.setdefault(entry["category"], []).append(entry)
 
     written = 0
+    css_ver = asset_hash("assets/css/style.css")
+    cfg_ver = asset_hash("assets/js/config.js")
+    js_ver = asset_hash("assets/js/main.js")
     for cat_key, items in by_cat.items():
         if cat_key not in CATEGORIES:
             raise ValueError(f"Unknown category: {cat_key}")
@@ -389,6 +396,9 @@ def generate_problems() -> int:
                 "{{JSON_LD}}": build_json_ld(item, cat, canonical, og_img_url),
                 "{{ROOT}}": root,
                 "{{FAVICON_VER}}": FAVICON_VER,
+                "{{CSS_VER}}": css_ver,
+                "{{CFG_VER}}": cfg_ver,
+                "{{JS_VER}}": js_ver,
                 "{{NEPALI_LINK}}": f"{root}{cat['nepali_link']}",
                 "{{SERVICE_FILE}}": esc(cat["service_file"]),
                 "{{SERVICE_NAME}}": esc(cat["service_name"]),
