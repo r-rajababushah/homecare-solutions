@@ -6,6 +6,7 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 from datetime import date
@@ -27,6 +28,7 @@ BUSINESS_EMAIL = SITE_CONFIG["email"]
 BUSINESS_HOURS = SITE_CONFIG["hours"]
 BUSINESS_SAME_AS = [SITE_CONFIG["facebook"], SITE_CONFIG["instagram"]]
 TODAY = date.today().isoformat()
+FAVICON_VER = hashlib.sha256((BASE_DIR / "favicon.svg").read_bytes()).hexdigest()[:8]
 
 CATEGORIES = {
     "gas-stove": {
@@ -386,6 +388,7 @@ def generate_problems() -> int:
                 ),
                 "{{JSON_LD}}": build_json_ld(item, cat, canonical, og_img_url),
                 "{{ROOT}}": root,
+                "{{FAVICON_VER}}": FAVICON_VER,
                 "{{NEPALI_LINK}}": f"{root}{cat['nepali_link']}",
                 "{{SERVICE_FILE}}": esc(cat["service_file"]),
                 "{{SERVICE_NAME}}": esc(cat["service_name"]),
