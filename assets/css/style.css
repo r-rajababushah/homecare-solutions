@@ -230,16 +230,25 @@ li { margin-bottom: 0.4em; }
 .hero {
   position: relative;
   background:
-    radial-gradient(circle at 86% 20%, rgba(20, 184, 166, 0.24), transparent 44%),
-    radial-gradient(circle at 10% 88%, rgba(234, 88, 12, 0.18), transparent 36%),
+    radial-gradient(circle at 86% 20%, rgba(20, 184, 166, 0.22), transparent 44%),
+    radial-gradient(circle at 10% 88%, rgba(234, 88, 12, 0.16), transparent 36%),
     linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 58%, var(--navy-800) 100%);
-  color: #fff; padding: 54px 0 60px; overflow: hidden;
+  color: #fff; padding: 42px 0 48px; overflow: hidden;
 }
-.hero-compact { padding: 34px 0 40px; }
-.hero h1 { color: #fff; margin-bottom: 12px; }
-.hero-lead { font-size: 1.08rem; color: rgba(255, 255, 255, 0.88); max-width: 650px; margin-bottom: 22px; }
-.hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 34px; align-items: center; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.hero-compact { padding: 30px 0 36px; }
+.hero h1 { color: #fff; margin-bottom: 10px; font-size: clamp(1.75rem, 3.5vw, 2.65rem); }
+.hero-lead { font-size: 1.04rem; color: rgba(255, 255, 255, 0.9); max-width: 620px; margin-bottom: 18px; line-height: 1.5; }
+.hero-trust-line {
+  display: inline-block; margin: 0 0 20px; padding: 6px 12px;
+  border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.86rem; font-weight: 600; color: rgba(255, 255, 255, 0.96);
+}
+.hero-grid { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 30px; align-items: center; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.hero-actions .btn-lg { min-height: 54px; padding: 14px 26px; font-size: 1.03rem; }
+.hero-micro-note { margin: 0; font-size: 0.88rem; color: rgba(255, 255, 255, 0.82); }
+.hero-micro-note a { color: #99f6e4; text-decoration: underline; text-underline-offset: 3px; }
 
 .hero-checks {
   display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.9rem;
@@ -257,6 +266,66 @@ li { margin-bottom: 0.4em; }
 }
 .hero-card h2, .hero-card h3 { color: var(--navy-950); margin-bottom: 6px; font-size: 1.2rem; }
 .hero-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px; }
+
+/* Send a Photo/Video on WhatsApp Card (replaces heavy hero booking forms) */
+.wa-photo-card {
+  background: #ffffff; color: var(--text); border: 1px solid var(--border);
+  border-top: 4px solid var(--wa-700); border-radius: var(--radius-lg);
+  padding: 22px; box-shadow: var(--shadow-lg);
+}
+.wa-photo-banner {
+  background: linear-gradient(135deg, var(--wa-700) 0%, #0f766e 100%);
+  color: #fff; border-radius: var(--radius-lg); padding: 26px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 22px;
+  flex-wrap: wrap; box-shadow: var(--shadow-md);
+}
+.wa-photo-banner h2 { color: #fff; margin-bottom: 6px; font-size: clamp(1.25rem, 2.2vw, 1.6rem); }
+.wa-photo-banner p { color: rgba(255, 255, 255, 0.92); margin: 0; max-width: 640px; }
+.wa-photo-card-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--wa-700); background: var(--success-50); border: 1px solid var(--success-200);
+  padding: 4px 10px; border-radius: var(--radius-pill); margin-bottom: 10px;
+}
+.wa-photo-card h2, .wa-photo-card h3 { color: var(--navy-950); font-size: 1.22rem; margin-bottom: 6px; }
+.wa-photo-card > p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 14px; }
+.wa-steps { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.wa-steps li {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font-size: 0.89rem; font-weight: 600; color: var(--navy-950);
+}
+.wa-steps li span {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--success-50); border: 1px solid var(--success-200); color: var(--wa-700);
+  display: grid; place-items: center; font-size: 0.76rem; font-weight: 800;
+}
+.callback-quiet {
+  margin: 12px 0 0; text-align: center; font-size: 0.82rem; color: var(--text-muted);
+}
+.callback-quiet a { color: var(--teal-700); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Proof Gallery & Review Slots */
+.work-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.work-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-alt); }
+.work-card-caption { padding: 14px 16px; }
+.work-card-caption strong { display: block; color: var(--navy-950); font-size: 0.95rem; margin-bottom: 3px; }
+.work-card-caption span { font-size: 0.84rem; color: var(--text-muted); }
+
+.review-slot {
+  background: var(--surface); border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md); padding: 20px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+.review-slot strong { color: var(--navy-950); font-size: 0.96rem; }
+.review-slot p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+.review-slot-tag {
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--teal-700); background: var(--teal-50); border: 1px solid #99f6e4;
+  padding: 3px 9px; border-radius: var(--radius-pill);
+}
 
 /* Visual Feature Card (WebP photo frame + instant SVG fallback) */
 .photo-card {
@@ -656,7 +725,7 @@ a.card.card-photo:hover .card-media img { transform: scale(1.04); }
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   gap: 10px;
 }
-.mobile-cta-bar a { flex: 1; padding: 13px 10px; font-size: 0.95rem; }
+.mobile-cta-bar a { flex: 1; min-height: 50px; padding: 12px 10px; font-size: 0.98rem; font-weight: 800; }
 
 .back-to-top {
   position: fixed; right: 18px; bottom: 22px; width: 44px; height: 44px; border-radius: 50%;
