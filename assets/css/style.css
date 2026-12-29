@@ -97,7 +97,7 @@ html[data-theme="dark"] {
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background-color: var(--paper); }
 
 body {
   margin: 0;
@@ -241,6 +241,7 @@ li { margin-bottom: 0.38em; }
 }
 .theme-toggle:hover { background: var(--badge-bg); border-color: var(--accent-line); color: var(--brand-link); }
 .theme-toggle:active { transform: scale(0.94); }
+.theme-toggle svg { pointer-events: none; }
 .theme-toggle .icon-sun { display: none; }
 html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 html[data-theme="dark"] .theme-toggle .icon-sun { display: block; color: #fcd34d; }
