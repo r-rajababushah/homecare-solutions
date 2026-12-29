@@ -29,6 +29,7 @@ BUSINESS_HOURS = SITE_CONFIG["hours"]
 BUSINESS_SAME_AS = [SITE_CONFIG["facebook"], SITE_CONFIG["instagram"]]
 TODAY = date.today().isoformat()
 FAVICON_VER = hashlib.sha256((BASE_DIR / "favicon.svg").read_bytes()).hexdigest()[:8]
+ICO_VER = hashlib.sha256((BASE_DIR / "favicon.ico").read_bytes()).hexdigest()[:8]
 
 
 def asset_hash(rel_path: str) -> str:
@@ -396,6 +397,7 @@ def generate_problems() -> int:
                 "{{JSON_LD}}": build_json_ld(item, cat, canonical, og_img_url),
                 "{{ROOT}}": root,
                 "{{FAVICON_VER}}": FAVICON_VER,
+                "{{ICO_VER}}": ICO_VER,
                 "{{CSS_VER}}": css_ver,
                 "{{CFG_VER}}": cfg_ver,
                 "{{JS_VER}}": js_ver,
