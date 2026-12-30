@@ -283,10 +283,74 @@ def build_faqs_html(faqs: list) -> str:
     return "\n".join(parts)
 
 
+def first_sentence(text: str) -> str:
+    clean = " ".join(str(text or "").strip().split())
+    parts = clean.split(". ")
+    out = parts[0].strip()
+    if out and not out.endswith((".", "?", "!")):
+        out += "."
+    return out
+
+
+def build_voice_qa(item: dict, cat: dict) -> str:
+    short = item["short_title"].strip()
+    primary_roman = item.get("roman_hint", short).split(",")[0].strip()
+    cat_short = cat["label"].split(" (")[0].split(" & ")[0]
+    cat_key_word = cat_short.split()[0].lower()
+    ne_topic = (
+        primary_roman
+        if cat_key_word in primary_roman.lower() or (cat_key_word == "gas" and "chulo" in primary_roman.lower())
+        else f"{cat_short} {primary_roman[:1].lower()}{primary_roman[1:]}"
+    )
+    primary_cause = item["causes"][0].strip().rstrip(".")
+    diag_sentence = first_sentence(item["overview"])
+    safety_line = (
+        item["safety_alert"]["body"].strip()
+        if item.get("safety_alert")
+        else item["diy_do"][0].strip()
+    )
+    if safety_line and not safety_line.endswith((".", "!", "?")):
+        safety_line += "."
+
+    article = "an" if cat["label"][:1].lower() in "aeiou" else "a"
+    en_q = f"What causes {short} in {article} {cat['label']}?"
+    en_ans = f"{diag_sentence} Most often it points to {primary_cause[:1].lower()}{primary_cause[1:]}."
+    ne_q = f"{ne_topic} huda k garne?"
+    ne_ans = (
+        f"{ne_topic} samasya dherai jasto {primary_cause[:1].lower()}{primary_cause[1:]} le garda huncha. "
+        f"Surakshit check: {safety_line} घरमै मर्मत र जाँचको लागि कल वा WhatsApp: {PHONE_DISPLAY}."
+    )
+    return (
+        '          <section class="content-box">\n'
+        f'            <h2>{esc(en_q)}</h2>\n'
+        f'            <p style="color:var(--ink);font-weight:500;">{esc(en_ans)}</p>\n'
+        f'            <div class="alert alert-info" style="margin-bottom:14px;">'
+        '<span class="alert-icon" aria-hidden="true">✓</span>'
+        f'<div><strong>Quick safety check before calling</strong><p>{esc(safety_line)}</p></div></div>\n'
+        f'            <h2 style="margin-top:8px;">{esc(ne_q)}</h2>\n'
+        f'            <p style="margin-bottom:0;">{esc(ne_ans)}</p>\n'
+        '          </section>'
+    )
+
+
+def enrich_faqs(item: dict) -> list:
+    short = item["short_title"].strip()
+    primary_roman = item.get("roman_hint", short).split(",")[0].strip()
+    primary_cause = item["causes"][0].strip().rstrip(".")
+    out = []
+    for q, a in item["faqs"]:
+        if any("\u0900" <= ch <= "\u097f" for ch in q + a):
+            note = f" (मुख्य कारण: {primary_cause[:1].lower()}{primary_cause[1:]} — {primary_roman} huda k garne check.)"
+            if primary_cause.lower() not in a.lower():
+                a = f"{a}{note}"
+        out.append([q, a])
+    return out
+
+
 def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | None) -> str:
     faqs_entities = [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
-        for q, a in item["faqs"]
+        for q, a in enrich_faqs(item)
     ]
     graph = [
         {
@@ -433,6 +497,7 @@ def generate_problems() -> int:
                 "{{WHATSAPP_URL}}": esc(wa_url),
                 "{{SAFETY_BANNER}}": build_safety_banner(item),
                 "{{VISUAL_CARD}}": build_visual_card(cat, root),
+                "{{VOICE_QA_HTML}}": build_voice_qa(item, cat),
                 "{{OVERVIEW}}": esc(item["overview"]),
                 "{{SYMPTOMS_HTML}}": "\n".join(f"              <li>{esc(s)}</li>" for s in item["symptoms"]),
                 "{{CAUSES_HTML}}": "\n".join(f"              <li>{esc(c)}</li>" for c in item["causes"]),
@@ -444,7 +509,7 @@ def generate_problems() -> int:
                 "{{BRANDS_LINE}}": esc(item.get("brands", cat["brands"])),
                 "{{ESTIMATE_NOTE}}": esc(item.get("estimate_note", cat["estimate_note"])),
                 "{{PREVENTION_HTML}}": "\n".join(f"              <li>{esc(p)}</li>" for p in item["prevention"]),
-                "{{FAQS_HTML}}": build_faqs_html(item["faqs"]),
+                "{{FAQS_HTML}}": build_faqs_html(enrich_faqs(item)),
                 "{{RELATED_HTML}}": related_html,
                 "{{AREAS_HTML}}": areas_html,
             }
