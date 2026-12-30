@@ -183,6 +183,24 @@ CATEGORIES = {
 
 AREAS = [(a["name"], a["file"]) for a in SITE_CONFIG["areas"]]
 
+GEO_MIDPOINT = {"@type": "GeoCoordinates", "latitude": 27.7011, "longitude": 85.3440}
+SERVICE_AREA_CIRCLE = {
+    "@type": "GeoCircle",
+    "geoMidpoint": GEO_MIDPOINT,
+    "geoRadius": 15000,
+}
+VALLEY_NEIGHBORHOODS = [
+    "Kathmandu", "Lalitpur", "Patan", "Bhaktapur", "Kirtipur", "Thankot", "Satungal", "Naikap", "Chandragiri",
+    "Swayambhu", "Tahachal", "Sitapaila", "Kalimati", "Kalanki", "Balaju", "Samakhusi", "Gongabu", "Banasthali",
+    "Kapan", "Dhapasi", "Tokha", "Basundhara", "Maharajgunj", "Budhanilkantha", "Bouddha", "Chabahil", "Jorpati",
+    "Gokarneshwar", "Thamel", "Lazimpat", "Baluwatar", "Naxal", "Putalisadak", "New Road", "Baneshwor", "Koteshwor",
+    "Tinkune", "Balkumari", "Lagankhel", "Pulchowk", "Mangal Bazar", "Jawalakhel", "Jhamsikhel", "Sanepa", "Gwarko",
+    "Imadol", "Siddhipur", "Tikathali", "Mahalaxmi", "Satdobato", "Hattiban", "Khumaltar", "Bhaisepati", "Sainbu",
+    "Harisiddhi", "Madhyapur Thimi", "Lokanthali", "Kaushaltar", "Gatthaghar", "Radhe Radhe", "Bode",
+    "Suryabinayak", "Sallaghari", "Jagati", "Kamalbinayak", "Dadhikot", "Sipadol", "Gothatar", "Pepsicola",
+    "Mulpani", "Kadaghari",
+]
+
 SEVERITY_META = {
     "critical": ("Critical Safety", "badge-critical"),
     "high": ("High Priority", "badge-high"),
@@ -285,7 +303,9 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
                 "addressCountry": "NP",
             },
             "sameAs": BUSINESS_SAME_AS,
-            "areaServed": [name for name, _ in AREAS],
+            "geo": GEO_MIDPOINT,
+            "serviceArea": SERVICE_AREA_CIRCLE,
+            "areaServed": VALLEY_NEIGHBORHOODS,
             "serviceType": [
                 "AC Repair",
                 "Refrigerator Repair",
