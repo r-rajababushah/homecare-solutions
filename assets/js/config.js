@@ -2,7 +2,6 @@
 window.HOMECARE_CONFIG = {
   "brand": "HomeCare Solutions Nepal",
   "url": "https://homecaresolutions.store",
-  "apiUrl": "https://homecare-solutions-backend.onrender.com",
   "phoneDisplay": "+977-9705599988",
   "phoneShort": "9705599988",
   "phoneHref": "tel:+9779705599988",

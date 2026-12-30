@@ -1,0 +1,3 @@
+# Redirect retired booking form URLs to homepage
+/book / 301
+/book.html / 301

@@ -497,7 +497,6 @@ def generate_problems() -> int:
                 "{{SERVICE_FILE}}": esc(cat["service_file"]),
                 "{{SERVICE_NAME}}": esc(cat["service_name"]),
                 "{{SERVICE_ID}}": str(cat["service_id"]),
-                "{{BOOK_URL}}": f"{root}book.html?service_id={cat['service_id']}&service={quote(cat['service_name'])}&issue={quote(item['short_title'])}",
                 "{{CATEGORY_LABEL}}": esc(cat["label"]),
                 "{{SEVERITY_LABEL}}": esc(sev_label),
                 "{{SEVERITY_BADGE_CLASS}}": esc(sev_badge),
@@ -540,7 +539,6 @@ def generate_config_js() -> None:
     runtime_cfg = {
         "brand": SITE_CONFIG["brand"],
         "url": SITE_CONFIG["url"],
-        "apiUrl": SITE_CONFIG["apiUrl"],
         "phoneDisplay": SITE_CONFIG["phoneDisplay"],
         "phoneShort": SITE_CONFIG["phoneShort"],
         "phoneHref": SITE_CONFIG["phoneHref"],
@@ -586,7 +584,7 @@ def generate_sitemap() -> int:
     for rel in html_files:
         if rel == "index.html":
             loc, priority, changefreq = f"{SITE_URL}/", "1.0", "weekly"
-        elif rel == "book.html" or rel.startswith("services/"):
+        elif rel.startswith("services/"):
             loc, priority, changefreq = f"{SITE_URL}/{rel}", "0.9", "monthly"
         elif rel.startswith("areas/") or rel.startswith("ne/"):
             loc, priority, changefreq = f"{SITE_URL}/{rel}", "0.8", "monthly"
