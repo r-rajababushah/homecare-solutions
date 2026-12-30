@@ -326,7 +326,7 @@ html[data-theme="dark"] .btn-whatsapp-solid:hover { background: #166534; }
   padding: clamp(14px, 2vw, 22px) 0 clamp(24px, 3.5vw, 44px);
 }
 .home-heading {
-  max-width: 720px; margin-bottom: clamp(16px, 2vw, 22px);
+  max-width: 100%; margin-bottom: clamp(14px, 1.8vw, 20px);
   animation: fadeUp 0.4s ease both;
 }
 .home-heading h1 {
@@ -443,8 +443,15 @@ html[data-theme="dark"] .service-card-trigger img {
   font-size: 1.08rem; font-weight: 800; color: var(--ink); line-height: 1.25;
 }
 .service-card-sub {
-  margin: 0; padding: 0 16px 13px;
+  margin: 0; padding: 0 16px 10px;
   color: var(--muted); font-size: 0.87rem; line-height: 1.4;
+}
+.service-card-actions {
+  display: flex; gap: 6px; padding: 0 14px 12px; margin-top: auto;
+}
+.service-card-actions .btn {
+  flex: 1 1 0; min-width: 0; padding: 7px 8px; font-size: 0.78rem; font-weight: 700;
+  min-height: 34px; border-radius: var(--radius-pill); white-space: nowrap;
 }
 
 /* Selected Service Box + Top Problems Row + Spotlight Hover */
@@ -1006,8 +1013,8 @@ a.brand-chip:hover {
   .section { padding: 34px 0; }
   .home-hero-section { padding: 8px 0 22px; }
   .home-heading { margin-bottom: 4px; }
-  .home-heading .kicker { margin-bottom: 5px; padding: 5px 10px; font-size: 10.5px; }
-  .home-heading h1 { font-size: clamp(1.72rem, 5.8vw, 3.2rem); line-height: 1.05; margin: 0; }
+  .home-heading .kicker { margin-bottom: 5px; padding: 5px 10px; font-size: 10px; letter-spacing: 0.04em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .home-heading h1 { font-size: clamp(1.5rem, 5.4vw, 3rem); line-height: 1.06; margin: 0; }
   .service-strip {
     width: auto;
     margin-left: calc(-1 * max(20px, env(safe-area-inset-left)));
@@ -1020,9 +1027,10 @@ a.brand-chip:hover {
     padding-bottom: 9px;
   }
   .service-card { flex-basis: min(286px, 78vw); }
-  .service-card-img-wrap { height: clamp(174px, 47vw, 218px); }
-  .service-card-trigger .service-card-name { padding: 9px 15px 2px; font-size: 1.04rem; }
-  .service-card-sub { padding: 0 15px 10px; font-size: 0.85rem; }
+  .service-card-img-wrap { height: clamp(134px, 36vw, 180px); }
+  .service-card-trigger .service-card-name { padding: 9px 14px 2px; font-size: 1.02rem; }
+  .service-card-sub { padding: 0 14px 8px; font-size: 0.83rem; }
+  .service-card-actions { padding: 0 12px 10px; }
   .contact-panel { margin-top: 6px; padding: 12px 15px; gap: 8px; border-radius: var(--radius-lg); }
   .contact-panel-top { grid-template-columns: 1fr; gap: 8px; }
   .contact-eyebrow { margin-bottom: 2px; }
