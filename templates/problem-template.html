@@ -10,16 +10,22 @@
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="keywords" content="{{META_KEYWORDS}}">
   <meta name="robots" content="index, follow">
+  <meta name="geo.region" content="NP-BA">
+  <meta name="geo.placename" content="Kathmandu Valley">
+  <meta name="geo.position" content="27.6588;85.3247">
+  <meta name="ICBM" content="27.6588, 85.3247">
   <link rel="icon" href="{{ROOT}}favicon.ico?v={{ICO_VER}}" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ROOT}}favicon-32x32.png?v={{ICO_VER}}">
   <link rel="icon" type="image/png" sizes="48x48" href="{{ROOT}}favicon-48x48.png?v={{ICO_VER}}">
   <link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}favicon-192x192.png?v={{ICO_VER}}">
   <link rel="icon" type="image/svg+xml" href="{{ROOT}}favicon.svg?v={{FAVICON_VER}}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ROOT}}apple-touch-icon.png?v={{ICO_VER}}">
+  <link rel="manifest" href="{{ROOT}}site.webmanifest">
   <link rel="canonical" href="{{CANONICAL_URL}}">
   {{HREFLANG_TAGS}}
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ne_NP">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{META_DESCRIPTION}}">
   <meta property="og:url" content="{{CANONICAL_URL}}">
@@ -196,7 +202,7 @@
               <li style="margin-bottom:8px;"><a href="{{ROOT}}services/{{SERVICE_FILE}}">← All {{SERVICE_NAME}}
                   Guides</a></li>
               <li style="margin-bottom:8px;"><a href="{{NEPALI_LINK}}">नेपाली मर्मत गाइड (Nepali)</a></li>
-              <li><a href="{{ROOT}}index.html#services">Browse All 11 Services</a></li>
+              <li><a href="{{ROOT}}index.html#services">Browse All Services</a></li>
             </ul>
           </div>
         </aside>
@@ -280,8 +286,8 @@
   </footer>
 
   <button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top>↑</button>
-  <div class="dock-sheet service-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="Language and appearance" hidden>
-    <div class="service-sheet-settings"><div class="settings-group"><span class="settings-label">Language</span><div class="dock-segmented language-segmented" role="group" aria-label="Language"><span class="dock-seg-btn is-active" aria-current="page">English</span><a class="dock-seg-btn" href="{{NEPALI_LINK}}" hreflang="ne" lang="ne">नेपाली</a></div></div><div class="settings-group"><span class="settings-label">Appearance</span><div class="dock-segmented" role="group" aria-label="Appearance"><button class="dock-seg-btn" data-theme-opt="auto" type="button">Auto</button><button class="dock-seg-btn" data-theme-opt="light" type="button">Light</button><button class="dock-seg-btn" data-theme-opt="dark" type="button">Dark</button></div></div></div>
+  <div class="dock-sheet service-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="Booking, language and appearance" hidden>
+    <div class="service-sheet-settings"><div class="settings-group"><span class="settings-label">Booking</span><div class="dock-book-track"><a class="dock-book-btn" data-dock-book href="/book.html">Book Now</a></div></div><div class="settings-group"><span class="settings-label">Language</span><div class="dock-segmented language-segmented" role="group" aria-label="Language"><span class="dock-seg-btn is-active" aria-current="page">English</span><a class="dock-seg-btn" href="{{NEPALI_LINK}}" hreflang="ne" lang="ne">नेपाली</a></div></div><div class="settings-group"><span class="settings-label">Appearance</span><div class="dock-segmented" role="group" aria-label="Appearance"><button class="dock-seg-btn" data-theme-opt="auto" type="button">Auto</button><button class="dock-seg-btn" data-theme-opt="light" type="button">Light</button><button class="dock-seg-btn" data-theme-opt="dark" type="button">Dark</button></div></div></div>
  </div>
   <nav class="floating-dock" aria-label="Quick navigation">
     <a class="dock-item dock-item-home" data-dock-home href="/">

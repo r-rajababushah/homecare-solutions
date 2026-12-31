@@ -4,7 +4,7 @@ Static, bilingual appliance-repair website for Kathmandu Valley.
 
 ## Project layout
 
-- `index.html` and `pages/` contain the published English and Nepali pages.
+- `index.html`, root `*.html` files and `ne/` contain the published English and Nepali pages.
 - `assets/css/` and `assets/js/` contain shared styles and interactions.
 - `assets/images/` contains the service illustrations.
 - `templates/problems.json` and `templates/problems-ne.json` are the source

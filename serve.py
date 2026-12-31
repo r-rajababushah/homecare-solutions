@@ -21,7 +21,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             self.send_header("Location", REDIRECTS[path])
             self.end_headers()
             return
-        if path.startswith("/pages/") and not path.endswith(("/", ".html")):
+        if path != "/" and not path.endswith(("/", ".html")) and "." not in Path(path).name:
             if (ROOT / (path.lstrip("/") + ".html")).is_file():
                 self.path = path + ".html"
         super().do_GET()

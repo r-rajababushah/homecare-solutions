@@ -37,7 +37,11 @@ def file_link(url: str, page: Path) -> str:
 
 
 def prepare_navigation() -> None:
-    pages = [ROOT / "index.html", ROOT / "404.html", *sorted((ROOT / "pages").rglob("*.html"))]
+    root_pages = sorted(
+        p for p in ROOT.glob("*.html") if p.name not in {"index.html", "404.html"}
+    )
+    ne_pages = sorted((ROOT / "ne").glob("*.html")) if (ROOT / "ne").is_dir() else []
+    pages = [ROOT / "index.html", ROOT / "404.html", *root_pages, *ne_pages]
     versions = {
         name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:8]
         for name in ("assets/css/style.css", "assets/js/config.js", "assets/js/main.js")

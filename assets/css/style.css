@@ -181,6 +181,7 @@ html[lang="ne"] body {
 }
 
 img, svg { display: block; max-width: 100%; }
+img { height: auto; }
 
 a {
   color: var(--brand-link);
@@ -1486,4 +1487,139 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
 @media (forced-colors: active) {
   .dock-item-home svg { stroke: currentColor; }
   .dock-item-call svg { fill: currentColor; }
+}
+
+/* Book Now control inside floating Services sheet */
+.dock-book-track {
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(33, 33, 33, 0.07);
+}
+html[data-theme="dark"] .dock-book-track { background: rgba(255, 255, 255, 0.1); }
+.dock-book-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--brand-link);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 1px 4px rgba(33, 33, 33, 0.14);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, box-shadow 0.2s ease, transform 0.16s ease;
+}
+.dock-book-btn:hover { background: var(--badge-bg); color: var(--brand-primary-hover); }
+.dock-book-btn:active { transform: scale(0.98); }
+html[data-theme="dark"] .dock-book-btn {
+  background: var(--cloud);
+  color: var(--brand-link);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+html[data-theme="dark"] .dock-book-btn:hover {
+  background: var(--badge-bg);
+  color: var(--info-ink);
+}
+.dock-book-btn.is-active {
+  background: var(--brand-primary);
+  color: #fff;
+}
+html[data-theme="dark"] .dock-book-btn.is-active {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+/* Simple Book Now WhatsApp helper page */
+.book-main {
+  padding: clamp(24px, 4vw, 44px) 0 clamp(32px, 5vw, 56px);
+}
+.book-container {
+  max-width: 560px;
+}
+.book-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.book-header .kicker { margin-bottom: 8px; }
+.book-header h1 {
+  font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+  margin-bottom: 8px;
+}
+.book-lead {
+  margin: 0 auto;
+  max-width: 460px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.book-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: clamp(20px, 4vw, 28px);
+  box-shadow: var(--shadow-sm);
+}
+.book-card .form-group:last-of-type { margin-bottom: 16px; }
+.book-field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.book-textarea {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.48;
+}
+.book-service-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--badge-bg);
+  border: 1px solid var(--accent-line);
+  color: var(--brand-link);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.book-service-chip[hidden] { display: none; }
+.book-service-chip button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+html[data-theme="dark"] .book-service-chip button { background: rgba(255, 255, 255, 0.14); }
+.book-upload-group .upload-btn { flex: 1 1 140px; justify-content: center; }
+.book-upload-group .preview-grid[hidden] { display: none; }
+.book-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.book-actions .btn[hidden] { display: none; }
+.book-copy-btn { align-self: center; min-width: 150px; }
+.book-fallback {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.book-fallback a { font-weight: 700; white-space: nowrap; }
+@media (max-width: 768px) {
+  .book-card .form-control { font-size: 16px; }
+  .book-main { padding-top: max(22px, calc(env(safe-area-inset-top) + 14px)); }
 }

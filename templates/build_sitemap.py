@@ -32,7 +32,11 @@ class PageHead(HTMLParser):
 
 
 def published_pages() -> list[Path]:
-    return [ROOT / "index.html", *sorted((ROOT / "pages").rglob("*.html"))]
+    root_pages = sorted(
+        p for p in ROOT.glob("*.html") if p.name not in {"index.html", "404.html"}
+    )
+    ne_pages = sorted((ROOT / "ne").glob("*.html")) if (ROOT / "ne").is_dir() else []
+    return [ROOT / "index.html", *root_pages, *ne_pages]
 
 
 def sitemap_text() -> str:

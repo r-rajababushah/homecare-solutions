@@ -46,7 +46,7 @@ CATEGORIES = {
         "service_name": "Gas Stove & Hob Repair",
         "service_id": 4,
         "service_file": "gas-stove-hob-repair-kathmandu.html",
-        "nepali_link": "ne/gas-chulo-marmat-kathmandu.html",
+        "nepali_link": "ne/gas-stove-hob-repair-kathmandu.html",
         "service_mode": "Doorstep Repair & Leak Test",
         "brands": "CG, Elica, Faber, Glen, Prestige, Sunflame, Hindware, Baltra, Bosch & local LPG hobs",
         "estimate_note": "Standard upfront inspection charge covers burner pressure, nozzle, valve, and leak testing. Replacement brass burners, copper tubing, thermocouples, or glass tops are quoted clearly before fitting.",
@@ -72,7 +72,7 @@ CATEGORIES = {
         "service_name": "Hotel & Commercial Chulo Repair",
         "service_id": 6,
         "service_file": "hotel-commercial-chulo-repair-kathmandu.html",
-        "nepali_link": "ne/commercial-hotel-chulo-marmat.html",
+        "nepali_link": "ne/hotel-commercial-chulo-repair-kathmandu.html",
         "service_mode": "On-Site Commercial Kitchen Service",
         "brands": "Chinese wok jet ranges, Indian bhatti stoves, Continental ranges, momo steamers, tandoor & GI/copper manifolds",
         "estimate_note": "Commercial kitchen visits cover burner flow, high-pressure regulator stability, brass valves, and GI/copper pipeline leak checks. Priority early-morning or off-peak slots available.",
@@ -124,7 +124,7 @@ CATEGORIES = {
         "service_name": "Gas Geyser Repair",
         "service_id": 7,
         "service_file": "gas-geyser-repair-kathmandu.html",
-        "nepali_link": "ne/gas-chulo-marmat-kathmandu.html",
+        "nepali_link": "ne/gas-stove-hob-repair-kathmandu.html",
         "service_mode": "Doorstep Safety & Heating Repair",
         "brands": "Baltra, CG, Himstar, Bajaj, Racold, Yasuda, Kenstar & standard 6L/10L/12L LPG geysers",
         "estimate_note": "Gas geyser visits always include combustion/flame check, battery/ignition test, water flow sensor check, and gas-pipe leak verification. Copper coil soldering or replacement is quoted upfront.",
@@ -137,7 +137,7 @@ CATEGORIES = {
         "service_name": "Gas Heater Repair",
         "service_id": 8,
         "service_file": "gas-heater-repair-kathmandu.html",
-        "nepali_link": "ne/gas-chulo-marmat-kathmandu.html",
+        "nepali_link": "ne/gas-stove-hob-repair-kathmandu.html",
         "service_mode": "Doorstep Winter Heating Service",
         "brands": "Baltra, CG, Yasuda, Himstar, Delonghi, Rinnai & 3-panel portable LPG room heaters",
         "estimate_note": "Room gas heater servicing covers piezo sparker, pilot jet, thermocouple, ODS oxygen sensor, ceramic plates, tip-over safety switch, and regulator hose leak testing.",
@@ -163,7 +163,7 @@ CATEGORIES = {
         "service_name": "Chimney Cleaning & Repair",
         "service_id": 10,
         "service_file": "chimney-cleaning-repair-kathmandu.html",
-        "nepali_link": "ne/gas-chulo-marmat-kathmandu.html",
+        "nepali_link": "ne/gas-stove-hob-repair-kathmandu.html",
         "service_mode": "Deep Degreasing & Motor Repair",
         "brands": "Elica, Faber, Glen, Hindware, CG, Kaff, Sunflame & auto-clean kitchen chimneys",
         "estimate_note": "Service cost depends on size (60cm/90cm), baffle vs. mesh filter, duct length, and whether deep degreasing, capacitor/motor replacement, or gesture/touch-PCB repair is needed.",
@@ -176,7 +176,7 @@ CATEGORIES = {
         "service_name": "Garden & Patio Heater Repair",
         "service_id": 11,
         "service_file": "garden-patio-heater-repair-kathmandu.html",
-        "nepali_link": "ne/commercial-hotel-chulo-marmat.html",
+        "nepali_link": "ne/hotel-commercial-chulo-repair-kathmandu.html",
         "service_mode": "On-Site Outdoor Cafe & Home Service",
         "brands": "Mushroom & pyramid quartz-tube outdoor patio gas heaters used in cafes, rooftops & gardens",
         "estimate_note": "Ideal for restaurants, rooftops, and homes across Kathmandu Valley. Covers pilot, burner mesh, anti-tilt switch, control valve, hose/regulator, and quartz glass tube replacement.",
@@ -212,13 +212,32 @@ def esc(text: str) -> str:
     return html.escape(str(text), quote=True)
 
 
+IMG_DIMS = {
+    "ac-repair-kathmandu.jpg": (1024, 559),
+    "chimney-cleaning-repair-kathmandu.jpg": (1024, 559),
+    "commercial-chulo-repair-kathmandu.jpg": (1024, 646),
+    "cooking-range-repair-kathmandu.jpg": (1024, 646),
+    "cooktop-repair-kathmandu.jpg": (1024, 720),
+    "fridge-repair-kathmandu.jpg": (1024, 559),
+    "garden-patio-heater-repair-kathmandu.jpg": (1024, 559),
+    "gas-geyser-repair-kathmandu.jpg": (1024, 559),
+    "gas-heater-repair-kathmandu.jpg": (1024, 559),
+    "gas-hob-repair-kathmandu.jpg": (1024, 559),
+    "gas-stove-hob-repair-kathmandu.jpg": (1024, 559),
+    "inbuilt-chulha-repair-kathmandu.jpg": (1024, 722),
+    "microwave-oven-repair-kathmandu.jpg": (1024, 559),
+    "washing-machine-repair-kathmandu.jpg": (1024, 825),
+}
+
+
 def build_visual_card(cat: dict, root: str) -> str:
     img_path = BASE_DIR / "assets" / "images" / cat["img_name"]
     if img_path.is_file():
+        w, h = IMG_DIMS.get(cat["img_name"], (1024, 559))
         return (
             '<div class="photo-card">'
             f'<img src="{root}assets/images/{esc(cat["img_name"])}" '
-            f'alt="{esc(cat["visual_title"])}" width="1200" height="675" loading="eager">'
+            f'alt="{esc(cat["visual_title"])}" width="{w}" height="{h}" decoding="async" loading="eager">'
             "</div>"
         )
     return (

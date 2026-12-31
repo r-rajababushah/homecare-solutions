@@ -130,8 +130,10 @@
       });
 
       if (countEl) {
-        var unit = countEl.getAttribute("data-unit") || "items";
-        countEl.textContent = "Showing " + visible + " of " + items.length + " " + unit;
+        var unit = countEl.getAttribute("data-unit") || (IS_NE ? "वटा" : "items");
+        countEl.textContent = IS_NE
+          ? items.length + " मध्ये " + visible + " " + unit + " देखाइँदै"
+          : "Showing " + visible + " of " + items.length + " " + unit;
       }
     }
 
@@ -163,6 +165,8 @@
     var heading = document.querySelector("[data-hero-title]");
     var issues = panel.querySelector("[data-selected-problems]");
     var dockWa = document.querySelector("[data-dock-wa]");
+    var dockBook = document.querySelector("[data-dock-book]");
+    var dockBookBase = dockBook ? dockBook.getAttribute("href") : "";
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var selected = -1, positions = [], requested = null;
     var selectionFrame = 0, settleTimer = 0, suppressDragClick = false;
@@ -193,6 +197,12 @@
         var name = card.getAttribute("data-name");
         var message = IS_NE ? "नमस्ते, मलाई " + name + " को लागि मद्दत चाहियो।" : "Hi, I need help with " + name + ".";
         dockWa.href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(message);
+      }
+      if (dockBook && dockBookBase) {
+        var svcName = card.getAttribute("data-name") || "";
+        dockBook.href = svcName
+          ? dockBookBase + "?service=" + encodeURIComponent(svcName)
+          : dockBookBase;
       }
       if (issues) {
         var entries = [];
@@ -507,6 +517,238 @@
     topBtn.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+  }
+
+  // Simple WhatsApp booking message builder (optional photo preview & share)
+  var bookForm = document.querySelector("[data-book-form]");
+  if (bookForm) {
+    var nameInput = bookForm.querySelector("#book-name");
+    var phoneInput = bookForm.querySelector("#book-phone");
+    var addrInput = bookForm.querySelector("#book-address");
+    var msgInput = bookForm.querySelector("#book-message");
+    var waLink = bookForm.querySelector("[data-book-wa]");
+    var copyBtn = bookForm.querySelector("[data-book-copy]");
+    var shareBtn = bookForm.querySelector("[data-book-share]");
+    var feedbackEl = bookForm.querySelector("[data-book-feedback]");
+    var previewGrid = bookForm.querySelector("[data-book-previews]");
+    var photoNote = bookForm.querySelector("[data-book-photo-note]");
+    var photoInputs = Array.prototype.slice.call(bookForm.querySelectorAll("[data-book-photo]"));
+    var svcWrap = bookForm.querySelector("[data-book-service-wrap]");
+    var svcLabel = bookForm.querySelector("[data-book-service-label]");
+    var svcClear = bookForm.querySelector("[data-book-service-clear]");
+    var selectedService = "";
+    var selectedPhotos = [];
+    var MAX_PHOTOS = 5;
+
+    try {
+      var params = new URLSearchParams(window.location.search);
+      selectedService = (params.get("service") || "").trim();
+    } catch (_err) {}
+
+    function syncServiceChip() {
+      if (!svcWrap || !svcLabel) return;
+      if (selectedService) {
+        svcLabel.textContent = (IS_NE ? "सेवा: " : "Service: ") + selectedService;
+        svcWrap.hidden = false;
+      } else {
+        svcWrap.hidden = true;
+      }
+    }
+    if (svcClear) {
+      svcClear.addEventListener("click", function () {
+        selectedService = "";
+        syncServiceChip();
+        updateBookingLink();
+      });
+    }
+
+    function buildBookingMessage() {
+      var name = nameInput ? nameInput.value.trim() : "";
+      var phone = phoneInput ? phoneInput.value.trim() : "";
+      var address = addrInput ? addrInput.value.trim() : "";
+      var problem = msgInput ? msgInput.value.trim() : "";
+      var lines = [];
+
+      if (IS_NE) {
+        lines.push("नमस्ते, म मर्मत सेवा बुक गर्न चाहन्छु।");
+        if (selectedService) lines.push("सेवा: " + selectedService);
+        if (name) lines.push("नाम: " + name);
+        if (phone) lines.push("फोन: " + phone);
+        if (address) lines.push("ठेगाना: " + address);
+        if (problem) lines.push("समस्या: " + problem);
+        if (selectedPhotos.length > 0) {
+          lines.push("फोटो: " + selectedPhotos.length + " वटा छानिएको छ (WhatsApp मा पठाउँदैछु)।");
+        }
+      } else {
+        lines.push("Hi, I would like to book a repair service.");
+        if (selectedService) lines.push("Service: " + selectedService);
+        if (name) lines.push("Name: " + name);
+        if (phone) lines.push("Phone: " + phone);
+        if (address) lines.push("Address: " + address);
+        if (problem) lines.push("Problem: " + problem);
+        if (selectedPhotos.length > 0) {
+          lines.push("Photos: " + selectedPhotos.length + " ready (I will attach them here).");
+        }
+      }
+      return lines.join("\n");
+    }
+
+    function showFeedback(text) {
+      if (!feedbackEl) return;
+      feedbackEl.textContent = text;
+      feedbackEl.classList.add("show");
+    }
+
+    function copyText(text, done) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (done) done(true);
+        }, function () {
+          fallbackCopy(text, done);
+        });
+        return;
+      }
+      fallbackCopy(text, done);
+    }
+
+    function fallbackCopy(text, done) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (done) done(ok);
+      } catch (_err) {
+        if (done) done(false);
+      }
+    }
+
+    function canSharePhotos() {
+      if (!shareBtn || selectedPhotos.length === 0 || !navigator.share || !navigator.canShare) {
+        return false;
+      }
+      try {
+        var files = selectedPhotos.map(function (item) { return item.file; });
+        return navigator.canShare({ files: files });
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    function renderPreviews() {
+      if (previewGrid) {
+        previewGrid.replaceChildren();
+        selectedPhotos.forEach(function (item, idx) {
+          var wrap = document.createElement("div");
+          wrap.className = "preview-item";
+          var img = document.createElement("img");
+          img.src = item.url;
+          img.alt = item.file.name || (IS_NE ? "छानिएको फोटो" : "Selected photo");
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "preview-remove";
+          rm.textContent = "×";
+          rm.setAttribute("aria-label", IS_NE ? "फोटो हटाउनुहोस्" : "Remove photo");
+          rm.addEventListener("click", function () {
+            URL.revokeObjectURL(item.url);
+            selectedPhotos.splice(idx, 1);
+            renderPreviews();
+            updateBookingLink();
+          });
+          wrap.appendChild(img);
+          wrap.appendChild(rm);
+          previewGrid.appendChild(wrap);
+        });
+        previewGrid.hidden = selectedPhotos.length === 0;
+      }
+      if (photoNote) {
+        if (selectedPhotos.length > 0) {
+          photoNote.textContent = IS_NE
+            ? selectedPhotos.length + " फोटो छानियो। WhatsApp खुलेपछि त्यहाँ + वा क्यामेरा आइकनबाट फोटो जोडेर पठाउनुहोस्।"
+            : selectedPhotos.length + " photo(s) selected. After WhatsApp opens, tap the paperclip or camera icon there to attach them.";
+        } else {
+          photoNote.textContent = IS_NE
+            ? "WhatsApp लिंकमा फोटो स्वतः जोडिँदैन। यहाँ फोटो छान्नुहोस् र WhatsApp खुलेपछि त्यहाँ जोडेर पठाउनुहोस्।"
+            : "WhatsApp links cannot auto-attach photos. Select photo(s) here to preview them, then attach inside WhatsApp after it opens.";
+        }
+      }
+      if (shareBtn) {
+        shareBtn.hidden = !canSharePhotos();
+      }
+    }
+
+    function updateBookingLink() {
+      if (!waLink) return;
+      var msg = buildBookingMessage();
+      waLink.href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(msg);
+    }
+
+    [nameInput, phoneInput, addrInput, msgInput].forEach(function (el) {
+      if (el) el.addEventListener("input", updateBookingLink);
+    });
+
+    photoInputs.forEach(function (input) {
+      input.addEventListener("change", function () {
+        var files = Array.prototype.slice.call(input.files || []);
+        files.forEach(function (file) {
+          if (selectedPhotos.length >= MAX_PHOTOS) return;
+          if (file.type && file.type.indexOf("image/") !== 0) return;
+          selectedPhotos.push({ file: file, url: URL.createObjectURL(file) });
+        });
+        input.value = "";
+        renderPreviews();
+        updateBookingLink();
+      });
+    });
+
+    if (waLink) {
+      waLink.addEventListener("click", function () {
+        var msg = buildBookingMessage();
+        waLink.href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(msg);
+        if (selectedPhotos.length > 0) {
+          copyText(msg);
+          showFeedback(
+            IS_NE
+              ? "सन्देश कपी भयो र WhatsApp खुल्दैछ। कृपया " + selectedPhotos.length + " फोटो WhatsApp भित्र जोडेर पठाउनुहोस्।"
+              : "Message ready and WhatsApp is opening. Please attach your " + selectedPhotos.length + " photo(s) inside WhatsApp."
+          );
+        }
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        copyText(buildBookingMessage(), function (ok) {
+          showFeedback(
+            ok
+              ? (IS_NE ? "सन्देश कपी भयो। WhatsApp मा पेस्ट गरेर पठाउनुहोस्।" : "Message copied. You can paste it into WhatsApp.")
+              : (IS_NE ? "कपी गर्न सकिएन। कृपया सिधै WhatsApp खोल्नुहोस्।" : "Could not copy automatically. Tap Send on WhatsApp.")
+          );
+        });
+      });
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var files = selectedPhotos.map(function (item) { return item.file; });
+        var text = buildBookingMessage();
+        navigator.share({ files: files, text: text }).catch(function () {});
+      });
+    }
+
+    bookForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (waLink) waLink.click();
+    });
+
+    syncServiceChip();
+    renderPreviews();
+    updateBookingLink();
   }
 
   var yearEl = document.querySelector("[data-year]");

@@ -10,16 +10,22 @@
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="keywords" content="{{META_KEYWORDS}}">
   <meta name="robots" content="index, follow">
+  <meta name="geo.region" content="NP-BA">
+  <meta name="geo.placename" content="Kathmandu Valley">
+  <meta name="geo.position" content="27.6588;85.3247">
+  <meta name="ICBM" content="27.6588, 85.3247">
   <link rel="icon" href="{{ASSET_ROOT}}favicon.ico?v={{ICO_VER}}" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ASSET_ROOT}}favicon-32x32.png?v={{ICO_VER}}">
   <link rel="icon" type="image/png" sizes="48x48" href="{{ASSET_ROOT}}favicon-48x48.png?v={{ICO_VER}}">
   <link rel="icon" type="image/png" sizes="192x192" href="{{ASSET_ROOT}}favicon-192x192.png?v={{ICO_VER}}">
   <link rel="icon" type="image/svg+xml" href="{{ASSET_ROOT}}favicon.svg?v={{FAVICON_VER}}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ASSET_ROOT}}apple-touch-icon.png?v={{ICO_VER}}">
+  <link rel="manifest" href="{{ASSET_ROOT}}site.webmanifest">
   <link rel="canonical" href="{{CANONICAL_URL}}">
   {{HREFLANG_TAGS}}
   <meta property="og:type" content="article">
   <meta property="og:locale" content="ne_NP">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{META_DESCRIPTION}}">
   <meta property="og:url" content="{{CANONICAL_URL}}">
@@ -191,7 +197,7 @@
             <ul class="footer-links" style="margin:0;">
               <li style="margin-bottom:8px;"><a href="{{NE_ROOT}}services/{{SERVICE_FILE}}">← सबै {{SERVICE_NAME}} गाइडहरू</a></li>
               <li style="margin-bottom:8px;"><a href="{{ENGLISH_LINK}}" hreflang="en" lang="en">English Version (अंग्रेजीमा पढ्नुहोस्)</a></li>
-              <li><a href="{{NE_ROOT}}index.html#services">सबै १४ सेवाहरू हेर्नुहोस्</a></li>
+              <li><a href="{{NE_ROOT}}index.html#services">सबै सेवाहरू हेर्नुहोस्</a></li>
             </ul>
           </div>
         </aside>
@@ -263,8 +269,8 @@
   </footer>
 
   <button class="back-to-top" type="button" aria-label="माथि जानुहोस्" data-back-to-top>↑</button>
-  <div class="dock-sheet service-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="भाषा र थिम" hidden>
-    <div class="service-sheet-settings"><div class="settings-group"><span class="settings-label">भाषा</span><div class="dock-segmented language-segmented" role="group" aria-label="भाषा"><a class="dock-seg-btn" href="{{ENGLISH_LINK}}" hreflang="en" lang="en">English</a><span class="dock-seg-btn is-active" aria-current="page">नेपाली</span></div></div><div class="settings-group"><span class="settings-label">थिम</span><div class="dock-segmented" role="group" aria-label="थिम"><button class="dock-seg-btn" data-theme-opt="auto" type="button">स्वचालित</button><button class="dock-seg-btn" data-theme-opt="light" type="button">उज्यालो</button><button class="dock-seg-btn" data-theme-opt="dark" type="button">अँध्यारो</button></div></div></div>
+  <div class="dock-sheet service-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="बुकिङ, भाषा र थिम" hidden>
+    <div class="service-sheet-settings"><div class="settings-group"><span class="settings-label">बुकिङ</span><div class="dock-book-track"><a class="dock-book-btn" data-dock-book href="/ne/book.html">अहिले बुक गर्नुहोस्</a></div></div><div class="settings-group"><span class="settings-label">भाषा</span><div class="dock-segmented language-segmented" role="group" aria-label="भाषा"><a class="dock-seg-btn" href="{{ENGLISH_LINK}}" hreflang="en" lang="en">English</a><span class="dock-seg-btn is-active" aria-current="page">नेपाली</span></div></div><div class="settings-group"><span class="settings-label">थिम</span><div class="dock-segmented" role="group" aria-label="थिम"><button class="dock-seg-btn" data-theme-opt="auto" type="button">स्वचालित</button><button class="dock-seg-btn" data-theme-opt="light" type="button">उज्यालो</button><button class="dock-seg-btn" data-theme-opt="dark" type="button">अँध्यारो</button></div></div></div>
  </div>
   <nav class="floating-dock" aria-label="छिटो नेभिगेसन">
     <a class="dock-item dock-item-home" data-dock-home href="/ne/">
@@ -279,7 +285,7 @@
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24m4.52 10.35c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.42c.08-.17.04-.31-.02-.44s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29"/></svg>
       <span>WhatsApp</span>
     </a>
-    <button class="dock-item is-active" type="button" data-dock-menu aria-expanded="false" aria-controls="dock-services-sheet">
+    <button class="dock-item" type="button" data-dock-menu aria-expanded="false" aria-controls="dock-services-sheet">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
       <span>सेवा</span>
     </button>
