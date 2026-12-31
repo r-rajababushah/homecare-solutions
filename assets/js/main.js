@@ -23,41 +23,6 @@
   };
   window.HOMECARE_CONFIG = CONFIG;
 
-  // Dock "More" floating glass popover (Service Areas + Language switcher on mobile)
-  var dockMoreBtn = document.querySelector("[data-dock-more]");
-  var dockPopover = document.querySelector("[data-dock-popover]");
-  if (dockMoreBtn && dockPopover) {
-    function setDockMenu(open) {
-      dockPopover.classList.toggle("is-open", open);
-      dockPopover.setAttribute("aria-hidden", String(!open));
-      dockMoreBtn.setAttribute("aria-expanded", String(open));
-      dockMoreBtn.classList.toggle("is-active", open);
-    }
-    dockMoreBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      setDockMenu(!dockPopover.classList.contains("is-open"));
-    });
-    dockPopover.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        setDockMenu(false);
-      });
-    });
-    document.addEventListener("click", function (e) {
-      if (
-        dockPopover.classList.contains("is-open") &&
-        !dockPopover.contains(e.target) &&
-        !dockMoreBtn.contains(e.target)
-      ) {
-        setDockMenu(false);
-      }
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && dockPopover.classList.contains("is-open")) {
-        setDockMenu(false);
-      }
-    });
-  }
-
   // Bilingual FAQ accordions
   document.querySelectorAll(".faq-question").forEach(function (btn) {
     btn.addEventListener("click", function () {
