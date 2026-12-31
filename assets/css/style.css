@@ -1049,7 +1049,7 @@ a.brand-chip:hover {
   bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
   transform: translateX(-50%);
   z-index: 95;
-  width: min(calc(100% - 40px), 312px);
+  width: min(calc(100% - 28px), 400px);
   padding: 5px;
   align-items: center;
   justify-content: space-between;
@@ -1262,3 +1262,27 @@ html[data-theme="dark"] .dock-seg-btn.is-active {
 @media screen and (max-width: 768px) {
   body:has(.floating-dock) .hero-actions { display: none; }
 }
+
+/* Edge-to-edge service browsing and centered headings */
+.home-heading { text-align: center; }
+.home-heading .kicker { margin: 0 auto 8px; }
+.service-strip {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc((100vw - var(--card-width)) / 2);
+}
+.home-heading h1[data-hero-title] { text-align: center; }
+body:not(.home-page) .breadcrumb { display: none; }
+body:not(.home-page) .site-header .nav-desktop { display: none; }
+@media screen {
+  .floating-dock, .dock-sheet { display: flex; }
+  .site-footer { padding-bottom: 100px; }
+}
+
+.dock-item-home[aria-current="page"] { color: var(--brand-link); }
+
+.dock-sheet { max-height: min(65vh, 520px); overflow-y: auto; }
+.dock-sheet-heading { margin: 8px 10px; font-weight: 700; color: var(--ink); }
+.dock-service-list { display: grid; gap: 2px; }
+.dock-service-link { display: block; padding: 10px 12px; border-radius: 12px; color: var(--ink); font-size: 0.92rem; }
+.dock-service-link:hover, .dock-service-link:focus-visible { background: var(--badge-bg); color: var(--brand-link); }
