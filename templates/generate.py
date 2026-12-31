@@ -471,6 +471,28 @@ def generate_problems() -> int:
                 for a_name, a_file in AREAS
             )
 
+            _img_dims = {
+                "ac-repair-kathmandu.jpg": (1024, 559),
+                "chimney-cleaning-repair-kathmandu.jpg": (1024, 559),
+                "commercial-chulo-repair-kathmandu.jpg": (1024, 646),
+                "cooking-range-repair-kathmandu.jpg": (1024, 646),
+                "cooktop-repair-kathmandu.jpg": (1024, 720),
+                "fridge-repair-kathmandu.jpg": (1024, 559),
+                "garden-patio-heater-repair-kathmandu.jpg": (1024, 559),
+                "gas-geyser-repair-kathmandu.jpg": (1024, 559),
+                "gas-heater-repair-kathmandu.jpg": (1024, 559),
+                "gas-hob-repair-kathmandu.jpg": (1024, 559),
+                "gas-stove-hob-repair-kathmandu.jpg": (1024, 559),
+                "inbuilt-chulha-repair-kathmandu.jpg": (1024, 722),
+                "microwave-oven-repair-kathmandu.jpg": (1024, 559),
+                "washing-machine-repair-kathmandu.jpg": (1024, 825),
+            }
+            _dim = _img_dims.get(cat["img_name"]) if og_img_url else None
+            _og_img_extra = (
+                f'\n  <meta property="og:image:width" content="{_dim[0]}">'
+                f'\n  <meta property="og:image:height" content="{_dim[1]}">'
+                f'\n  <meta property="og:image:type" content="image/jpeg">'
+            ) if _dim else ""
             replacements = {
                 "{{TITLE}}": esc(item["title"]),
                 "{{H1}}": esc(item["h1"]),
@@ -480,9 +502,11 @@ def generate_problems() -> int:
                 "{{META_KEYWORDS}}": esc(", ".join(item["keywords"])),
                 "{{CANONICAL_URL}}": esc(canonical),
                 "{{HREFLANG_TAGS}}": hreflang_tags,
+                "{{OG_LOCALE}}": "en_US",
+                "{{OG_LOCALE_ALT}}": "ne_NP",
                 "{{OG_IMAGE_TAG}}": (
                     f'<meta property="og:image" content="{esc(og_img_url)}">\n'
-                    f'  <meta property="og:image:alt" content="{esc(cat["visual_title"])}">'
+                    f'  <meta property="og:image:alt" content="{esc(cat["visual_title"])}">{_og_img_extra}'
                     if og_img_url
                     else ""
                 ),
@@ -848,6 +872,28 @@ def generate_problems_ne() -> int:
                 for q, a in faq_pairs
             )
 
+            _img_dims = {
+                "ac-repair-kathmandu.jpg": (1024, 559),
+                "chimney-cleaning-repair-kathmandu.jpg": (1024, 559),
+                "commercial-chulo-repair-kathmandu.jpg": (1024, 646),
+                "cooking-range-repair-kathmandu.jpg": (1024, 646),
+                "cooktop-repair-kathmandu.jpg": (1024, 720),
+                "fridge-repair-kathmandu.jpg": (1024, 559),
+                "garden-patio-heater-repair-kathmandu.jpg": (1024, 559),
+                "gas-geyser-repair-kathmandu.jpg": (1024, 559),
+                "gas-heater-repair-kathmandu.jpg": (1024, 559),
+                "gas-hob-repair-kathmandu.jpg": (1024, 559),
+                "gas-stove-hob-repair-kathmandu.jpg": (1024, 559),
+                "inbuilt-chulha-repair-kathmandu.jpg": (1024, 722),
+                "microwave-oven-repair-kathmandu.jpg": (1024, 559),
+                "washing-machine-repair-kathmandu.jpg": (1024, 825),
+            }
+            _dim = _img_dims.get(cat["img_name"]) if og_img_url else None
+            _og_img_extra = (
+                f'\n  <meta property="og:image:width" content="{_dim[0]}">'
+                f'\n  <meta property="og:image:height" content="{_dim[1]}">'
+                f'\n  <meta property="og:image:type" content="image/jpeg">'
+            ) if _dim else ""
             replacements = {
                 "{{TITLE}}": esc(item["title"]),
                 "{{H1}}": esc(item["h1"]),
@@ -857,9 +903,11 @@ def generate_problems_ne() -> int:
                 "{{META_KEYWORDS}}": esc(", ".join(item["keywords"])),
                 "{{CANONICAL_URL}}": esc(canonical),
                 "{{HREFLANG_TAGS}}": hreflang_tags,
+                "{{OG_LOCALE}}": "ne_NP",
+                "{{OG_LOCALE_ALT}}": "en_US",
                 "{{OG_IMAGE_TAG}}": (
                     f'<meta property="og:image" content="{esc(og_img_url)}">\n'
-                    f'  <meta property="og:image:alt" content="{esc(cat["visual_title"])}">'
+                    f'  <meta property="og:image:alt" content="{esc(cat["visual_title"])}">{_og_img_extra}'
                     if og_img_url
                     else ""
                 ),
