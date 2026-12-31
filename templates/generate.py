@@ -18,6 +18,8 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 CONFIG_JSON = TEMPLATES_DIR / "site-config.json"
 PROBLEMS_JSON = TEMPLATES_DIR / "problems.json"
 PROBLEM_TEMPLATE = TEMPLATES_DIR / "problem-template.html"
+PROBLEMS_NE_JSON = TEMPLATES_DIR / "problems-ne.json"
+PROBLEM_TEMPLATE_NE = TEMPLATES_DIR / "problem-template-ne.html"
 
 SITE_CONFIG = json.loads(CONFIG_JSON.read_text(encoding="utf-8"))
 SITE_URL = SITE_CONFIG["url"]
@@ -448,9 +450,19 @@ def generate_problems() -> int:
             slug = item["slug"]
             rel_path = f"problems/{cat_key}/{slug}.html"
             canonical = f"{SITE_URL}/{rel_path}"
+            ne_canonical = f"{SITE_URL}/ne/{rel_path}"
             sev_key = item.get("severity", "medium")
             sev_label, sev_badge = SEVERITY_META[sev_key]
             root = "../../"
+            has_ne_mirror = PROBLEMS_NE_JSON.is_file()
+            ne_link = f"{root}ne/{rel_path}" if has_ne_mirror else f"{root}{cat['nepali_link']}"
+            hreflang_tags = (
+                f'<link rel="alternate" hreflang="en" href="{esc(canonical)}">\n'
+                f'  <link rel="alternate" hreflang="ne" href="{esc(ne_canonical)}">\n'
+                f'  <link rel="alternate" hreflang="x-default" href="{esc(canonical)}">'
+                if has_ne_mirror
+                else ""
+            )
 
             wa_text = f"Hi HomeCare Solutions, I need help with {item['short_title']} ({cat['label']}) in Kathmandu Valley."
             wa_url = f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(wa_text)}"
@@ -475,6 +487,7 @@ def generate_problems() -> int:
                 "{{META_DESCRIPTION}}": esc(item["meta_description"]),
                 "{{META_KEYWORDS}}": esc(", ".join(item["keywords"])),
                 "{{CANONICAL_URL}}": esc(canonical),
+                "{{HREFLANG_TAGS}}": hreflang_tags,
                 "{{OG_IMAGE_TAG}}": (
                     f'<meta property="og:image" content="{esc(og_img_url)}">\n'
                     f'  <meta property="og:image:alt" content="{esc(cat["visual_title"])}">'
@@ -493,7 +506,7 @@ def generate_problems() -> int:
                 "{{CSS_VER}}": css_ver,
                 "{{CFG_VER}}": cfg_ver,
                 "{{JS_VER}}": js_ver,
-                "{{NEPALI_LINK}}": f"{root}{cat['nepali_link']}",
+                "{{NEPALI_LINK}}": ne_link,
                 "{{SERVICE_FILE}}": esc(cat["service_file"]),
                 "{{SERVICE_NAME}}": esc(cat["service_name"]),
                 "{{SERVICE_ID}}": str(cat["service_id"]),
@@ -532,6 +545,386 @@ def generate_problems() -> int:
             written += 1
 
     print(f"Generated {written} problem pages across {len(by_cat)} categories.")
+    return written
+
+
+CATEGORIES_NE = {
+    "gas-stove": {
+        "label": "ग्यास चुलो र हब",
+        "service_name": "ग्यास चुलो र हब मर्मत",
+        "service_file": "gas-stove-hob-repair-kathmandu.html",
+        "service_mode": "घरमै मर्मत र लिक परीक्षण",
+        "brands": "CG, Elica, Faber, Glen, Prestige, Sunflame, Hindware, Baltra, Bosch र स्थानीय LPG हबहरू",
+        "estimate_note": "स्पष्ट इन्स्पेक्सन चार्जमा बर्नर प्रेसर, नोजल, भल्भ र लिक जाँच समावेश हुन्छ। ब्रास बर्नर, कपर पाइप, थर्मोकपल वा ग्लास टप फेर्नुपर्दा पहिले नै खर्च जानकारी दिइन्छ।",
+        "img_name": "gas-stove-hob-repair-kathmandu.jpg",
+        "visual_title": "घरमै ग्यास चुलो र हब मर्मत सेवा",
+    },
+    "cooking-range": {
+        "label": "कुकिङ रेन्ज र ओभन",
+        "service_name": "कुकिङ रेन्ज मर्मत",
+        "service_file": "cooking-range-repair-kathmandu.html",
+        "service_mode": "घरमै ओभन र हब सेवा",
+        "brands": "Beko, Ariston, Elba, LG, Whirlpool, CG, Bajaj, Bosch र विदेशी कुकिङ रेन्जहरू",
+        "estimate_note": "इन्स्पेक्सनमा थर्मोस्ट्याट, माथिल्लो/तल्लो बर्नर, थर्मोकपल, इग्निटर, हिन्ज र रबर गास्केट जाँच समावेश हुन्छ। पार्ट्सको मूल्य काम गर्नुअघि नै बताइन्छ।",
+        "img_name": "cooking-range-repair-kathmandu.jpg",
+        "visual_title": "फ्रिस्ट्यान्डिङ र इन-बिल्ट कुकिङ रेन्ज मर्मत",
+    },
+    "commercial-chulo": {
+        "label": "कमर्शियल चुलो",
+        "service_name": "होटल र कमर्शियल चुलो मर्मत",
+        "service_file": "hotel-commercial-chulo-repair-kathmandu.html",
+        "service_mode": "होटल र रेस्टुरेन्ट साइटमै सेवा",
+        "brands": "चाइनिज वोक जेट रेन्ज, इन्डियन भट्टी चुलो, कन्टिनेन्टल रेन्ज, मम स्टिमर र GI/कपर म्यानिफोल्ड",
+        "estimate_note": "कमर्शियल भिजिटमा बर्नर फ्लो, हाई-प्रेसर रेगुलेटर, ब्रास भल्भ र पाइपलाइन लिक जाँच समावेश हुन्छ। बिहान वा अफ-पिक समयमा प्राथमिकताका साथ सेवा उपलब्ध छ।",
+        "img_name": "commercial-chulo-repair-kathmandu.jpg",
+        "visual_title": "होटल, क्याफे र रेस्टुरेन्ट ग्यास लाइन सेवा",
+    },
+    "ac": {
+        "label": "एयर कन्डिसनर (AC)",
+        "service_name": "AC मर्मत र सर्भिसिङ",
+        "service_file": "ac-repair-kathmandu.html",
+        "service_mode": "घरमै AC जाँच र सर्भिस",
+        "brands": "LG, Samsung, Midea, Himstar, CG, Whirlpool, Daikin, Hitachi, Gree, Voltas र Carrier",
+        "estimate_note": "इन्स्पेक्सनमा कुलिङ जाँच, ड्रेनेज, क्यापासिटर/PCB परीक्षण र ग्यास प्रेसर समावेश हुन्छ। जेट-पम्प सर्भिस वा ग्यास रिफिलको खर्च पहिले नै स्पष्ट गरिन्छ।",
+        "img_name": "ac-repair-kathmandu.jpg",
+        "visual_title": "स्प्लिट र इन्भर्टर AC मर्मत विशेषज्ञ",
+    },
+    "washing-machine": {
+        "label": "वासिङ मेसिन",
+        "service_name": "वासिङ मेसिन मर्मत",
+        "service_file": "washing-machine-repair-kathmandu.html",
+        "service_mode": "घरमै मेकानिकल र PCB मर्मत",
+        "brands": "LG, Samsung, Whirlpool, IFB, CG, Himstar, Midea, Bosch, Videocon र Haier",
+        "estimate_note": "फ्रन्ट-लोड, टप-लोड र सेमी-अटोमेटिक वासिङ मेसिन घरमै जाँचिन्छ। ड्रेन पम्प, भल्भ, बेल्ट, डोर लक, बेरिङ वा PCB को खर्च पहिले नै स्पष्ट जानकारी दिइन्छ।",
+        "img_name": "washing-machine-repair-kathmandu.jpg",
+        "visual_title": "फ्रन्ट-लोड र टप-लोड वासिङ मेसिन मर्मत",
+    },
+    "fridge": {
+        "label": "फ्रिज र रेफ्रिजिरेटर",
+        "service_name": "फ्रिज मर्मत",
+        "service_file": "refrigerator-fridge-repair-kathmandu.html",
+        "service_mode": "घरमै कुलिङ र ग्यास मर्मत",
+        "brands": "LG, Samsung, Whirlpool, CG, Himstar, Midea, Haier, Godrej, Hitachi र Bosch",
+        "estimate_note": "सिङ्गल-डोर, डबल-डोर फ्रस्ट-फ्री, साइड-बाइ-साइड र इन्भर्टर फ्रिजको एयरफ्लो, डिफ्रोस्ट, रिले/ओभरलोड र ग्यास प्रेसर जाँच गरेर मात्र खर्च बताइन्छ।",
+        "img_name": "fridge-repair-kathmandu.jpg",
+        "visual_title": "सिङ्गल, डबल-डोर र इन्भर्टर फ्रिज सेवा",
+    },
+    "gas-geyser": {
+        "label": "ग्यास गिजर",
+        "service_name": "ग्यास गिजर मर्मत",
+        "service_file": "gas-geyser-repair-kathmandu.html",
+        "service_mode": "घरमै सुरक्षा र हिटिङ मर्मत",
+        "brands": "Baltra, CG, Himstar, Bajaj, Racold, Yasuda, Kenstar र 6L/10L/12L LPG गिजरहरू",
+        "estimate_note": "ग्यास गिजर भिजिटमा फ्लेम जाँच, ब्याट्री/इग्निसन, वाटर फ्लो सेन्सर र ग्यास पाइप लिक जाँच समावेश हुन्छ। कपर कोइल मर्मतको मूल्य पहिले नै बताइन्छ।",
+        "img_name": "gas-geyser-repair-kathmandu.jpg",
+        "visual_title": "सुरक्षित इन्स्ट्यान्ट ग्यास गिजर सेवा",
+    },
+    "gas-heater": {
+        "label": "ग्यास हिटर",
+        "service_name": "ग्यास हिटर मर्मत",
+        "service_file": "gas-heater-repair-kathmandu.html",
+        "service_mode": "घरमै जाडो हिटर सेवा",
+        "brands": "Baltra, CG, Yasuda, Himstar, Delonghi, Rinnai र ३-प्यानल LPG रूम हिटरहरू",
+        "estimate_note": "रूम ग्यास हिटर सेवामा पाइजियो स्पार्क, पाइलट जेट, थर्मोकपल, ODS सेन्सर, सिरामिक प्लेट र होज लिक जाँच समावेश हुन्छ।",
+        "img_name": "gas-heater-repair-kathmandu.jpg",
+        "visual_title": "पोर्टेबल LPG रूम हिटर मर्मत",
+    },
+    "microwave": {
+        "label": "माइक्रोवेभ ओभन",
+        "service_name": "माइक्रोवेभ ओभन मर्मत",
+        "service_file": "microwave-oven-repair-kathmandu.html",
+        "service_mode": "हाई-भोल्टेज सुरक्षित मर्मत",
+        "brands": "LG, Samsung, Whirlpool, IFB, CG, Midea, Panasonic, Bajaj र Morphy Richards",
+        "estimate_note": "म्याग्नेट्रोन, डायोड, क्यापासिटर र ट्रान्सफर्मर सुरक्षित डिस्चार्जपछि मात्र जाँचिन्छ। माइका सिट, फ्युज वा डोर स्विच प्रायः एकै भिजिटमा बन्छ।",
+        "img_name": "microwave-oven-repair-kathmandu.jpg",
+        "visual_title": "सोलो, ग्रिल र कन्भेक्सन माइक्रोवेभ सेवा",
+    },
+    "chimney": {
+        "label": "किचन चिम्नी",
+        "service_name": "चिम्नी सफाइ र मर्मत",
+        "service_file": "chimney-cleaning-repair-kathmandu.html",
+        "service_mode": "डिप डिग्रिजिङ र मोटर मर्मत",
+        "brands": "Elica, Faber, Glen, Hindware, CG, Kaff, Sunflame र अटो-क्लिन चिम्नीहरू",
+        "estimate_note": "शुल्क चिम्नीको साइज (60cm/90cm), फिल्टर प्रकार, डक्ट लम्बाइ र मोटर वा PCB मर्मतको आवश्यकताअनुसार पहिले नै स्पष्ट गरिन्छ।",
+        "img_name": "chimney-cleaning-repair-kathmandu.jpg",
+        "visual_title": "किचन चिम्नी डिग्रिजिङ र मोटर सेवा",
+    },
+    "garden-heater": {
+        "label": "गार्डेन र प्याटियो हिटर",
+        "service_name": "गार्डेन र प्याटियो हिटर मर्मत",
+        "service_file": "garden-patio-heater-repair-kathmandu.html",
+        "service_mode": "आउटडोर क्याफे र घर सेवा",
+        "brands": "क्याफे, रुफटप र बगैंचामा प्रयोग हुने मशरूम र पिरामिड क्वार्ट्ज-ट्युब आउटडोर हिटरहरू",
+        "estimate_note": "पाइलट, बर्नर मेस, एन्टी-टिल्ट स्विच, कन्ट्रोल भल्भ, होज/रेगुलेटर र क्वार्ट्ज ग्लास ट्युब मर्मत तथा जडानको स्पष्ट मूल्य पहिले नै बताइन्छ।",
+        "img_name": "garden-patio-heater-repair-kathmandu.jpg",
+        "visual_title": "आउटडोर रुफटप र क्याफे प्याटियो हिटर मर्मत",
+    },
+}
+
+SEVERITY_META_NE = {
+    "critical": ("अति जरुरी सुरक्षा", "badge-critical"),
+    "high": ("उच्च प्राथमिकता", "badge-high"),
+    "medium": ("सामान्य मर्मत", "badge-medium"),
+    "low": ("नियमित सर्भिस", "badge-low"),
+}
+
+AREA_NAMES_NE = {
+    "Kathmandu": "काठमाडौं",
+    "Thankot": "थानकोट",
+    "Balaju": "बालाजु",
+    "Bhaktapur": "भक्तपुर",
+    "Lalitpur / Patan": "ललितपुर / पाटन",
+    "Baneshwor": "बानेश्वर",
+    "Kalanki": "कलंकी",
+    "Koteshwor": "कोटेश्वर",
+    "Maharajgunj": "महाराजगञ्ज",
+    "Thamel": "ठमेल",
+    "Kirtipur": "कीर्तिपुर",
+    "Budhanilkantha": "बूढानीलकण्ठ",
+    "Bouddha": "बौद्ध",
+    "Imadol": "इमाडोल",
+    "Satdobato": "सातदोबाटो",
+    "Madhyapur Thimi": "मध्यपुर थिमी",
+}
+
+
+def normalize_faqs(faqs: list) -> list[tuple[str, str]]:
+    out = []
+    for entry in faqs:
+        if isinstance(entry, dict):
+            q = entry.get("q") or entry.get("question") or ""
+            a = entry.get("a") or entry.get("answer") or ""
+        else:
+            q, a = entry[0], entry[1]
+        out.append((str(q), str(a)))
+    return out
+
+
+def build_voice_qa_ne(item: dict, cat: dict) -> str:
+    short = item["short_title"].strip()
+    primary_cause = item["causes"][0].strip().rstrip("।.")
+    diag_sentence = item["overview"].split("।")[0].split(". ")[0].strip()
+    if diag_sentence and not diag_sentence.endswith(("।", ".", "?", "!")):
+        diag_sentence += "।"
+    safety_line = (
+        item["safety_alert"]["body"].strip()
+        if item.get("safety_alert") and isinstance(item["safety_alert"], dict)
+        else item["diy_do"][0].strip()
+    )
+    if safety_line and not safety_line.endswith(("।", ".", "!", "?")):
+        safety_line += "।"
+    q = f"{cat['label']} मा {short} हुँदा के गर्ने?"
+    ans = f"{diag_sentence} प्रायः यो {primary_cause} का कारणले हुन्छ। सुरक्षित घरमै मर्मत र जाँचका लागि कल वा WhatsApp: {PHONE_DISPLAY}।"
+    return (
+        '          <section class="content-box">\n'
+        f'            <h2>{esc(q)}</h2>\n'
+        f'            <p style="color:var(--ink);font-weight:500;">{esc(ans)}</p>\n'
+        '            <div class="alert alert-info" style="margin-bottom:0;">'
+        '<span class="alert-icon" aria-hidden="true">✓</span>'
+        f'<div><strong>बोलाउनुअघि सुरक्षित जाँच</strong><p>{esc(safety_line)}</p></div></div>\n'
+        '          </section>'
+    )
+
+
+def build_safety_banner_ne(item: dict) -> str:
+    alert = item.get("safety_alert")
+    severity = item.get("severity", "medium")
+    if not alert and severity != "critical":
+        return ""
+    css_class = "alert-critical" if severity == "critical" else "alert-warning"
+    heading = alert["title"] if isinstance(alert, dict) else "सुरक्षा पहिले — अति जरुरी समस्या"
+    body = alert["body"] if isinstance(alert, dict) else "तुरुन्त उपकरण प्रयोग बन्द गर्नुहोस् र जाँच नभएसम्म ग्यास रेगुलेटर वा MCB बन्द राख्नुहोस्।"
+    return (
+        f'<div class="alert {css_class}" role="alert">'
+        '<span class="alert-icon" aria-hidden="true">⚠</span>'
+        f"<div><strong>{esc(heading)}</strong><p>{esc(body)}</p></div></div>"
+    )
+
+
+def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | None) -> str:
+    faqs_entities = [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+        for q, a in normalize_faqs(item["faqs"])
+    ]
+    graph = [
+        {
+            "@type": "HomeAndConstructionBusiness",
+            "@id": f"{SITE_URL}/#business",
+            "name": BUSINESS_NAME,
+            "telephone": PHONE_DISPLAY,
+            "email": BUSINESS_EMAIL,
+            "url": f"{SITE_URL}/",
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Lalitpur",
+                "addressRegion": "Bagmati",
+                "addressCountry": "NP",
+            },
+            "sameAs": BUSINESS_SAME_AS,
+            "geo": GEO_MIDPOINT,
+            "serviceArea": SERVICE_AREA_CIRCLE,
+            "areaServed": VALLEY_NEIGHBORHOODS,
+            "openingHours": "Mo-Su 07:00-20:00",
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "होम", "item": f"{SITE_URL}/ne/index.html"},
+                {"@type": "ListItem", "position": 2, "name": cat["service_name"], "item": f"{SITE_URL}/ne/services/{cat['service_file']}"},
+                {"@type": "ListItem", "position": 3, "name": item["short_title"], "item": canonical},
+            ],
+        },
+        {
+            "@type": "TechArticle",
+            "inLanguage": "ne",
+            "headline": item["h1"],
+            "description": item["meta_description"],
+            "mainEntityOfPage": canonical,
+            "publisher": {"@id": f"{SITE_URL}/#business"},
+            "dateModified": TODAY,
+            **({"image": og_image_url} if og_image_url else {}),
+        },
+        {
+            "@type": "FAQPage",
+            "inLanguage": "ne",
+            "mainEntity": faqs_entities,
+        },
+    ]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)
+
+
+def generate_problems_ne() -> int:
+    if not PROBLEMS_NE_JSON.is_file() or not PROBLEM_TEMPLATE_NE.is_file():
+        print("Skipping Nepali problem pages (templates/problems-ne.json not ready yet).")
+        return 0
+    data = json.loads(PROBLEMS_NE_JSON.read_text(encoding="utf-8"))
+    template = PROBLEM_TEMPLATE_NE.read_text(encoding="utf-8")
+
+    by_cat: dict[str, list[dict]] = {}
+    seen = set()
+    for entry in data:
+        key = (entry["category"], entry["slug"])
+        if key in seen:
+            raise ValueError(f"Duplicate Nepali problem entry: {key}")
+        seen.add(key)
+        by_cat.setdefault(entry["category"], []).append(entry)
+
+    written = 0
+    css_ver = asset_hash("assets/css/style.css")
+    cfg_ver = asset_hash("assets/js/config.js")
+    js_ver = asset_hash("assets/js/main.js")
+    asset_root = "../../../"
+    ne_root = "../../"
+
+    for cat_key, items in by_cat.items():
+        cat = CATEGORIES_NE[cat_key]
+        out_dir = BASE_DIR / "ne" / "problems" / cat_key
+        out_dir.mkdir(parents=True, exist_ok=True)
+        img_exists = (BASE_DIR / "assets" / "images" / cat["img_name"]).is_file()
+        og_img_url = f"{SITE_URL}/assets/images/{cat['img_name']}" if img_exists else None
+
+        for idx, item in enumerate(items):
+            slug = item["slug"]
+            en_rel = f"problems/{cat_key}/{slug}.html"
+            en_canonical = f"{SITE_URL}/{en_rel}"
+            canonical = f"{SITE_URL}/ne/{en_rel}"
+            en_link = f"{asset_root}{en_rel}"
+            sev_key = item.get("severity", "medium")
+            sev_label, sev_badge = SEVERITY_META_NE[sev_key]
+            wa_text = f"नमस्ते HomeCare Solutions, मलाई काठमाडौं उपत्यकामा {item['short_title']} ({cat['label']}) को लागि मद्दत चाहियो।"
+            wa_url = f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(wa_text)}"
+
+            related_pool = [items[(idx + offset) % len(items)] for offset in range(1, min(len(items), 5))]
+            related_html = "\n".join(
+                f'              <a class="problem-card sev-{esc(r.get("severity", "medium"))}" href="{esc(r["slug"])}.html">'
+                f'<strong>{esc(r["short_title"])}</strong>'
+                f'<span>{esc(r.get("roman_hint", cat["label"]))}</span></a>'
+                for r in related_pool
+            )
+            areas_html = "\n".join(
+                f'              <a class="pill" href="{ne_root}areas/{esc(a_file)}">{esc(AREA_NAMES_NE.get(a_name, a_name))}</a>'
+                for a_name, a_file in AREAS
+            )
+            hreflang_tags = (
+                f'<link rel="alternate" hreflang="en" href="{esc(en_canonical)}">\n'
+                f'  <link rel="alternate" hreflang="ne" href="{esc(canonical)}">\n'
+                f'  <link rel="alternate" hreflang="x-default" href="{esc(en_canonical)}">'
+            )
+            faq_pairs = normalize_faqs(item["faqs"])
+            faqs_html = "\n".join(
+                '              <div class="faq-item">\n'
+                f'                <button class="faq-question" type="button" aria-expanded="false"><span>{esc(q)}</span><span class="faq-chevron" aria-hidden="true">+</span></button>\n'
+                f'                <div class="faq-answer"><p>{esc(a)}</p></div>\n'
+                "              </div>"
+                for q, a in faq_pairs
+            )
+
+            replacements = {
+                "{{TITLE}}": esc(item["title"]),
+                "{{H1}}": esc(item["h1"]),
+                "{{SHORT_TITLE}}": esc(item["short_title"]),
+                "{{SUBTITLE}}": esc(item["subtitle"]),
+                "{{META_DESCRIPTION}}": esc(item["meta_description"]),
+                "{{META_KEYWORDS}}": esc(", ".join(item["keywords"])),
+                "{{CANONICAL_URL}}": esc(canonical),
+                "{{HREFLANG_TAGS}}": hreflang_tags,
+                "{{OG_IMAGE_TAG}}": (
+                    f'<meta property="og:image" content="{esc(og_img_url)}">\n'
+                    f'  <meta property="og:image:alt" content="{esc(cat["visual_title"])}">'
+                    if og_img_url
+                    else ""
+                ),
+                "{{TWITTER_IMAGE_TAG}}": (
+                    f'<meta name="twitter:image" content="{esc(og_img_url)}">'
+                    if og_img_url
+                    else ""
+                ),
+                "{{JSON_LD}}": build_json_ld_ne(item, cat, canonical, og_img_url),
+                "{{ASSET_ROOT}}": asset_root,
+                "{{NE_ROOT}}": ne_root,
+                "{{ENGLISH_LINK}}": en_link,
+                "{{FAVICON_VER}}": FAVICON_VER,
+                "{{ICO_VER}}": ICO_VER,
+                "{{CSS_VER}}": css_ver,
+                "{{CFG_VER}}": cfg_ver,
+                "{{JS_VER}}": js_ver,
+                "{{SERVICE_FILE}}": esc(cat["service_file"]),
+                "{{SERVICE_NAME}}": esc(cat["service_name"]),
+                "{{CATEGORY_LABEL}}": esc(cat["label"]),
+                "{{SEVERITY_LABEL}}": esc(sev_label),
+                "{{SEVERITY_BADGE_CLASS}}": esc(sev_badge),
+                "{{SERVICE_MODE}}": esc(item.get("service_mode", cat["service_mode"])),
+                "{{WHATSAPP_URL}}": esc(wa_url),
+                "{{SAFETY_BANNER}}": build_safety_banner_ne(item),
+                "{{VISUAL_CARD}}": build_visual_card(cat, asset_root),
+                "{{VOICE_QA_HTML}}": build_voice_qa_ne(item, cat),
+                "{{OVERVIEW}}": esc(item["overview"]),
+                "{{SYMPTOMS_HTML}}": "\n".join(f"              <li>{esc(s)}</li>" for s in item["symptoms"]),
+                "{{CAUSES_HTML}}": "\n".join(f"              <li>{esc(c)}</li>" for c in item["causes"]),
+                "{{DIAGNOSTIC_TABLE_HTML}}": build_diagnostic_table(item.get("diagnostic_table")),
+                "{{DIY_DO_HTML}}": "\n".join(f"                  <li>{esc(d)}</li>" for d in item["diy_do"]),
+                "{{DIY_DONT_HTML}}": "\n".join(f"                  <li>{esc(d)}</li>" for d in item["diy_dont"]),
+                "{{REPAIR_STEPS_HTML}}": "\n".join(f"              <li>{esc(s)}</li>" for s in item["repair_steps"]),
+                "{{PARTS_HTML}}": "\n".join(f'              <span class="pill">{esc(p)}</span>' for p in item["parts"]),
+                "{{BRANDS_LINE}}": esc(item.get("brands", cat["brands"])),
+                "{{ESTIMATE_NOTE}}": esc(item.get("estimate_note", cat["estimate_note"])),
+                "{{PREVENTION_HTML}}": "\n".join(f"              <li>{esc(p)}</li>" for p in item["prevention"]),
+                "{{FAQS_HTML}}": faqs_html,
+                "{{RELATED_HTML}}": related_html,
+                "{{AREAS_HTML}}": areas_html,
+            }
+
+            output = template
+            for placeholder, value in replacements.items():
+                output = output.replace(placeholder, value)
+
+            if "{{" in output:
+                raise ValueError(f"Unreplaced template token in ne/{en_rel}")
+
+            (out_dir / f"{slug}.html").write_text(output, encoding="utf-8")
+            written += 1
+
+    print(f"Generated {written} Nepali problem pages across {len(by_cat)} categories.")
     return written
 
 
@@ -612,5 +1005,6 @@ def generate_sitemap() -> int:
 if __name__ == "__main__":
     generate_config_js()
     generate_problems()
+    generate_problems_ne()
     generate_robots_txt()
     generate_sitemap()

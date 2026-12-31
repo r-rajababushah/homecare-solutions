@@ -23,6 +23,10 @@
   };
   window.HOMECARE_CONFIG = CONFIG;
 
+  // Bilingual UI flag (full Devanagari Nepali support on /ne/ pages)
+  var IS_NE = (document.documentElement.lang || "").toLowerCase().indexOf("ne") === 0;
+  var DISTRICT_NE = { kathmandu: "काठमाडौं", lalitpur: "ललितपुर", bhaktapur: "भक्तपुर" };
+
   // Apple-style "Services" floating glass sheet (Navigation + Language + Auto/Light/Dark Theme)
   var dockMenuBtn = document.querySelector("[data-dock-menu]");
   var dockSheet = document.querySelector("[data-dock-sheet]");
@@ -236,11 +240,14 @@
 
       var name = card.getAttribute("data-name") || "Appliance Repair";
       var guideHref = card.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
+      var waText = IS_NE
+        ? "नमस्ते, मलाई " + name + " को लागि मद्दत चाहियो।"
+        : "Hi, I need help with " + name + ".";
       var waUrl =
         "https://wa.me/" +
         window.HOMECARE_CONFIG.whatsappNumber +
         "?text=" +
-        encodeURIComponent("Hi, I need help with " + name + ".");
+        encodeURIComponent(waText);
 
       if (titleEl) titleEl.textContent = name;
       if (waEl) waEl.href = waUrl;
@@ -351,7 +358,7 @@
       btn.addEventListener("click", function () {
         var expanded = card.classList.toggle("is-expanded");
         btn.setAttribute("aria-expanded", String(expanded));
-        btn.textContent = expanded ? "Collapse" : "Show all";
+        btn.textContent = expanded ? (IS_NE ? "लुकाउनुहोस्" : "Collapse") : (IS_NE ? "सबै हेर्नुहोस्" : "Show all");
       });
     });
 
@@ -379,11 +386,20 @@
       });
 
       if (areaCountEl) {
-        areaCountEl.textContent = q
-          ? "Showing " + visibleTotal + " of " + totalAreaChips + " Kathmandu Valley areas"
-          : activeDistrict === "all"
-            ? totalAreaChips + "+ Kathmandu Valley areas covered"
-            : visibleTotal + " areas in " + activeDistrict.charAt(0).toUpperCase() + activeDistrict.slice(1);
+        if (IS_NE) {
+          var dLabel = DISTRICT_NE[activeDistrict] || activeDistrict;
+          areaCountEl.textContent = q
+            ? "काठमाडौं उपत्यकाका " + totalAreaChips + " मध्ये " + visibleTotal + " क्षेत्र देखाइँदै"
+            : activeDistrict === "all"
+              ? "काठमाडौं उपत्यकाका " + totalAreaChips + "+ क्षेत्रहरूमा सेवा उपलब्ध"
+              : dLabel + " का " + visibleTotal + " क्षेत्रहरू";
+        } else {
+          areaCountEl.textContent = q
+            ? "Showing " + visibleTotal + " of " + totalAreaChips + " Kathmandu Valley areas"
+            : activeDistrict === "all"
+              ? totalAreaChips + "+ Kathmandu Valley areas covered"
+              : visibleTotal + " areas in " + activeDistrict.charAt(0).toUpperCase() + activeDistrict.slice(1);
+        }
       }
 
       if (areaEmptyEl) {
@@ -392,17 +408,19 @@
         if (showEmpty) {
           var typed = areaSearch ? areaSearch.value.trim() : "";
           if (areaEmptyText) {
-            areaEmptyText.textContent =
-              'No exact match for "' + typed + '" — we still cover most nearby chowks in Kathmandu Valley.';
+            areaEmptyText.textContent = IS_NE
+              ? '"' + typed + '" सँग मिल्ने ठ्याक्कै नाम भेटिएन — तर हामी नजिकका अधिकांश चोकमा सेवा दिन्छौं।'
+              : 'No exact match for "' + typed + '" — we still cover most nearby chowks in Kathmandu Valley.';
           }
           if (areaEmptyWa) {
+            var areaWaMsg = IS_NE
+              ? "नमस्ते, आज " + typed + " (काठमाडौं उपत्यका) मा टेक्निसियन उपलब्ध हुनुहुन्छ?"
+              : "Hi, do you have a technician available in " + typed + " (Kathmandu Valley) today?";
             areaEmptyWa.href =
               "https://wa.me/" +
               window.HOMECARE_CONFIG.whatsappNumber +
               "?text=" +
-              encodeURIComponent(
-                "Hi, do you have a technician available in " + typed + " (Kathmandu Valley) today?"
-              );
+              encodeURIComponent(areaWaMsg);
           }
         }
       }
