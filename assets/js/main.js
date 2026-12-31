@@ -153,190 +153,128 @@
     applyFilter();
   });
 
-  // Finite horizontal Service Card Strip + Top Problems pills + 60fps scroll physics
+  // Keep the service nearest the center in sync with its heading and links.
   var strip = document.querySelector("[data-service-strip]");
   var panel = document.querySelector("[data-selected-service-panel]");
   if (strip && panel) {
-    var allCards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
-    var titleEl = panel.querySelector("[data-selected-title]");
-    var waEl = panel.querySelector("[data-selected-wa]");
-    var guideEl = panel.querySelector("[data-selected-guide]");
-    var pillsEl = panel.querySelector("[data-selected-problems]");
-    var prevBtn = document.querySelector("[data-strip-prev]");
-    var nextBtn = document.querySelector("[data-strip-next]");
-    var activeCard = null;
-    var activeIndex = 0;
-    var prefersReduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var cards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
+    var heading = document.querySelector("[data-hero-title]");
+    var guide = panel.querySelector("[data-selected-guide]");
+    var issues = panel.querySelector("[data-selected-problems]");
+    var dockWa = document.querySelector("[data-dock-wa]");
+    var previous = document.querySelector("[data-strip-prev]");
+    var next = document.querySelector("[data-strip-next]");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var selected = -1;
+    var requested = null;
+    var scrollTimer = 0;
+    var frame = 0;
 
-    function updateProgressAndPhysics() {
+    function fitHeading() {
+      if (!heading) return;
+      heading.style.fontSize = "";
+      var width = heading.clientWidth;
+      if (width && heading.scrollWidth > width) {
+        var size = parseFloat(window.getComputedStyle(heading).fontSize);
+        heading.style.fontSize = Math.floor(size * width / heading.scrollWidth * 100) / 100 + "px";
+      }
+    }
+
+    function select(index) {
+      if (index === selected || !cards[index]) return;
+      selected = index;
+      var card = cards[index];
+      cards.forEach(function (item, i) {
+        item.classList.toggle("is-active", i === index);
+        item.querySelector("button").setAttribute("aria-pressed", String(i === index));
+      });
+      if (heading) {
+        heading.textContent = card.getAttribute("data-h1") || card.getAttribute("data-name");
+        fitHeading();
+      }
+      if (guide) guide.href = card.getAttribute("data-guide");
+      if (dockWa) {
+        var name = card.getAttribute("data-name");
+        var message = IS_NE ? "नमस्ते, मलाई " + name + " को लागि मद्दत चाहियो।" : "Hi, I need help with " + name + ".";
+        dockWa.href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(message);
+      }
+      if (issues) {
+        var entries = [];
+        try { entries = JSON.parse(card.getAttribute("data-problems") || "[]"); } catch (_err) {}
+        issues.replaceChildren();
+        entries.forEach(function (entry) {
+          var link = document.createElement("a");
+          link.className = "problem-pill";
+          link.href = entry.href;
+          link.textContent = entry.label;
+          issues.appendChild(link);
+        });
+      }
+      if (previous) previous.disabled = index === 0;
+      if (next) next.disabled = index === cards.length - 1;
+    }
+
+    function nearest() {
       var bounds = strip.getBoundingClientRect();
       var center = bounds.left + bounds.width / 2;
-
-      if (prevBtn) prevBtn.classList.toggle("is-disabled", activeIndex <= 0);
-      if (nextBtn) nextBtn.classList.toggle("is-disabled", activeIndex >= allCards.length - 1);
-
-      if (prefersReduced) return;
-
-      allCards.forEach(function (card) {
-        var r = card.getBoundingClientRect();
-        if (r.right < bounds.left - 360 || r.left > bounds.right + 360) return;
-        var cardCenter = r.left + r.width / 2;
-        var norm = (cardCenter - center) / Math.max(260, bounds.width * 0.55);
-        var clamped = Math.max(-1.4, Math.min(1.4, norm));
-        var absDist = Math.min(1, Math.abs(clamped));
-        var isCurrent = card === activeCard;
-
-        var scale = isCurrent ? 1 : 0.99 - absDist * 0.035;
-        var opacity = isCurrent ? 1 : Math.max(0.68, 0.92 - absDist * 0.24);
-        var tilt = Math.max(-2.6, Math.min(2.6, -clamped * 2.2));
-        var imgX = Math.max(-10, Math.min(10, clamped * 8));
-
-        card.style.setProperty("--card-scale", scale.toFixed(3));
-        card.style.setProperty("--card-opacity", opacity.toFixed(3));
-        card.style.setProperty("--card-tilt", tilt.toFixed(2) + "deg");
-        card.style.setProperty("--card-img-x", imgX.toFixed(2) + "px");
+      var best = 0;
+      var distance = Infinity;
+      cards.forEach(function (card, i) {
+        var rect = card.getBoundingClientRect();
+        var delta = Math.abs(rect.left + rect.width / 2 - center);
+        if (delta < distance) { distance = delta; best = i; }
       });
+      return best;
     }
 
-    function renderProblemPills(card) {
-      if (!pillsEl) return;
-      var raw = card.getAttribute("data-problems") || "[]";
-      var items = [];
-      try {
-        items = JSON.parse(raw);
-      } catch (_err) {
-        items = [];
-      }
-      pillsEl.innerHTML = "";
-      items.forEach(function (entry) {
-        var a = document.createElement("a");
-        a.className = "problem-pill";
-        a.href = entry.href;
-        a.textContent = entry.label;
-        pillsEl.appendChild(a);
-      });
-    }
-
-    function selectCard(card, animate) {
+    function centerCard(index) {
+      index = Math.max(0, Math.min(cards.length - 1, index));
+      var card = cards[index];
       if (!card) return;
-      var nextIdx = allCards.indexOf(card);
-      if (nextIdx < 0) nextIdx = 0;
-      var changedService = activeCard === null || nextIdx !== activeIndex;
-      activeCard = card;
-      activeIndex = nextIdx;
-
-      allCards.forEach(function (c) {
-        var isCurrent = c === card;
-        c.classList.toggle("is-active", isCurrent);
-        var btn = c.querySelector(".service-card-trigger");
-        if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
+      requested = index;
+      select(index);
+      var bounds = strip.getBoundingClientRect();
+      var rect = card.getBoundingClientRect();
+      strip.scrollTo({
+        left: strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2,
+        behavior: reducedMotion ? "auto" : "smooth"
       });
-
-      if (!changedService) {
-        updateProgressAndPhysics();
-        return;
-      }
-
-      var name = card.getAttribute("data-name") || "Appliance Repair";
-      var guideHref = card.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
-      var waText = IS_NE
-        ? "नमस्ते, मलाई " + name + " को लागि मद्दत चाहियो।"
-        : "Hi, I need help with " + name + ".";
-      var waUrl =
-        "https://wa.me/" +
-        window.HOMECARE_CONFIG.whatsappNumber +
-        "?text=" +
-        encodeURIComponent(waText);
-
-      if (titleEl) titleEl.textContent = name;
-      if (waEl) waEl.href = waUrl;
-      if (guideEl) guideEl.href = guideHref;
-      var dockWaEl = document.querySelector("[data-dock-wa]");
-      if (dockWaEl) dockWaEl.href = waUrl;
-
-      renderProblemPills(card);
-
-      if (animate && !prefersReduced) {
-        panel.classList.remove("is-switching");
-        void panel.offsetWidth;
-        panel.classList.add("is-switching");
-      }
-
-      updateProgressAndPhysics();
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(function () { requested = null; }, 200);
     }
 
-    function stepStrip(dir) {
-      var targetIdx = Math.max(0, Math.min(allCards.length - 1, activeIndex + dir));
-      var target = allCards[targetIdx];
-      if (!target || target === activeCard) return;
-      selectCard(target, true);
-      target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", inline: "center", block: "nearest" });
-    }
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () { stepStrip(-1); });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () { stepStrip(1); });
-    }
-    strip.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { e.preventDefault(); stepStrip(1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); stepStrip(-1); }
-    });
-
-    allCards.forEach(function (card) {
-      var btn = card.querySelector(".service-card-trigger");
-      if (btn) {
-        btn.addEventListener("click", function () {
-          selectCard(card, true);
-          card.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", inline: "center", block: "nearest" });
-        });
-      }
-    });
-
-    // Subtle desktop spotlight tracking inside selected service panel
-    if (!prefersReduced) {
-      panel.addEventListener("pointermove", function (e) {
-        var rect = panel.getBoundingClientRect();
-        var x = ((e.clientX - rect.left) / rect.width) * 100;
-        var y = ((e.clientY - rect.top) / rect.height) * 100;
-        panel.style.setProperty("--mx", x.toFixed(1) + "%");
-        panel.style.setProperty("--my", y.toFixed(1) + "%");
+    strip.addEventListener("scroll", function () {
+      if (!frame) frame = window.requestAnimationFrame(function () {
+        frame = 0;
+        if (requested === null) select(nearest());
       });
-    }
-
-    var rafId = 0;
-    strip.addEventListener(
-      "scroll",
-      function () {
-        if (rafId) window.cancelAnimationFrame(rafId);
-        rafId = window.requestAnimationFrame(function () {
-          updateProgressAndPhysics();
-          var bounds = strip.getBoundingClientRect();
-          var center = bounds.left + bounds.width / 2;
-          var best = null;
-          var bestDist = Infinity;
-          allCards.forEach(function (card) {
-            var r = card.getBoundingClientRect();
-            if (r.right < bounds.left - 200 || r.left > bounds.right + 200) return;
-            var d = Math.abs(center - (r.left + r.width / 2));
-            if (d < bestDist) {
-              bestDist = d;
-              best = card;
-            }
-          });
-          if (best && best !== activeCard) {
-            selectCard(best, true);
-          }
-        });
-      },
-      { passive: true }
-    );
-    window.addEventListener("resize", updateProgressAndPhysics, { passive: true });
-
-    if (allCards.length > 0) {
-      selectCard(allCards[0], false);
-    }
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(function () {
+        requested = null;
+        select(nearest());
+      }, 160);
+    }, { passive: true });
+    ["pointerdown", "wheel"].forEach(function (event) {
+      strip.addEventListener(event, function () { requested = null; }, { passive: true });
+    });
+    cards.forEach(function (card, i) {
+      card.querySelector("button").addEventListener("click", function () { centerCard(i); });
+    });
+    if (previous) previous.addEventListener("click", function () { centerCard(selected - 1); });
+    if (next) next.addEventListener("click", function () { centerCard(selected + 1); });
+    strip.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      var index = Math.max(0, Math.min(cards.length - 1, selected + (event.key === "ArrowRight" ? 1 : -1)));
+      centerCard(index);
+      cards[index].querySelector("button").focus({ preventScroll: true });
+    });
+    window.addEventListener("resize", function () {
+      fitHeading();
+      if (selected >= 0) centerCard(selected);
+    }, { passive: true });
+    select(0);
+    fitHeading();
   }
 
   // Expanded Service Areas filter + live search + collapsible district cards + custom WhatsApp fallback

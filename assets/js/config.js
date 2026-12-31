@@ -18,67 +18,67 @@ window.HOMECARE_CONFIG = {
       "id": 1,
       "key": "ac",
       "name": "AC Repair",
-      "page": "services/ac-repair-kathmandu.html"
+      "page": "/ac-repair-kathmandu"
     },
     {
       "id": 2,
       "key": "washing-machine",
       "name": "Washing Machine Repair",
-      "page": "services/washing-machine-repair-kathmandu.html"
+      "page": "/washing-machine-repair-kathmandu"
     },
     {
       "id": 3,
       "key": "fridge",
       "name": "Refrigerator Repair",
-      "page": "services/refrigerator-fridge-repair-kathmandu.html"
+      "page": "/refrigerator-fridge-repair-kathmandu"
     },
     {
       "id": 4,
       "key": "gas-stove",
       "name": "Gas Stove / Gas Hob Repair",
-      "page": "services/gas-stove-hob-repair-kathmandu.html"
+      "page": "/gas-stove-hob-repair-kathmandu"
     },
     {
       "id": 5,
       "key": "cooking-range",
       "name": "Cooking Range Repair",
-      "page": "services/cooking-range-repair-kathmandu.html"
+      "page": "/cooking-range-repair-kathmandu"
     },
     {
       "id": 6,
       "key": "commercial-chulo",
       "name": "Hotel Box Burner Repair",
-      "page": "services/hotel-commercial-chulo-repair-kathmandu.html"
+      "page": "/hotel-commercial-chulo-repair-kathmandu"
     },
     {
       "id": 7,
       "key": "gas-geyser",
       "name": "Gas Geyser Repair",
-      "page": "services/gas-geyser-repair-kathmandu.html"
+      "page": "/gas-geyser-repair-kathmandu"
     },
     {
       "id": 8,
       "key": "gas-heater",
       "name": "Gas Heater Repair",
-      "page": "services/gas-heater-repair-kathmandu.html"
+      "page": "/gas-heater-repair-kathmandu"
     },
     {
       "id": 9,
       "key": "microwave",
       "name": "Microwave Oven Repair",
-      "page": "services/microwave-oven-repair-kathmandu.html"
+      "page": "/microwave-oven-repair-kathmandu"
     },
     {
       "id": 10,
       "key": "chimney",
       "name": "Chimney Cleaning & Servicing",
-      "page": "services/chimney-cleaning-repair-kathmandu.html"
+      "page": "/chimney-cleaning-repair-kathmandu"
     },
     {
       "id": 11,
       "key": "garden-heater",
       "name": "Garden Heater Repair",
-      "page": "services/garden-patio-heater-repair-kathmandu.html"
+      "page": "/garden-patio-heater-repair-kathmandu"
     }
   ]
 };

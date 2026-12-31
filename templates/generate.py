@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+from flatten_routes import flatten, public_path
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
@@ -943,7 +944,10 @@ def generate_config_js() -> None:
         "supportOfficer": SITE_CONFIG["supportOfficer"],
         "facebook": SITE_CONFIG["facebook"],
         "instagram": SITE_CONFIG["instagram"],
-        "services": SITE_CONFIG["services"],
+        "services": [
+            {**service, "page": public_path(Path(service["page"]).name)}
+            for service in SITE_CONFIG["services"]
+        ],
     }
     js_path = BASE_DIR / "assets" / "js" / "config.js"
     js_path.write_text(
@@ -975,14 +979,8 @@ def generate_sitemap() -> int:
     )
     entries = []
     for rel in html_files:
-        if rel == "index.html":
-            loc, priority, changefreq = f"{SITE_URL}/", "1.0", "weekly"
-        elif rel.startswith("services/"):
-            loc, priority, changefreq = f"{SITE_URL}/{rel}", "0.9", "monthly"
-        elif rel.startswith("areas/") or rel.startswith("ne/"):
-            loc, priority, changefreq = f"{SITE_URL}/{rel}", "0.8", "monthly"
-        else:
-            loc, priority, changefreq = f"{SITE_URL}/{rel}", "0.7", "monthly"
+        loc = SITE_URL + public_path(rel)
+        priority, changefreq = ("1.0", "weekly") if rel == "index.html" else ("0.7", "monthly")
         entries.append(
             "  <url>\n"
             f"    <loc>{esc(loc)}</loc>\n"
@@ -1007,4 +1005,5 @@ if __name__ == "__main__":
     generate_problems()
     generate_problems_ne()
     generate_robots_txt()
+    flatten()
     generate_sitemap()
