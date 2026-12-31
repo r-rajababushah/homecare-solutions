@@ -1617,7 +1617,8 @@ html[data-theme="dark"] {
 
 /* The first desktop card starts at the edge. Subsequent cards can center. */
 .home-page .service-strip.has-pointer-drag { touch-action: pan-y; user-select: none; }
-.home-page .service-strip.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+.home-page .service-strip.has-carousel-motion { scroll-snap-type: none; scroll-behavior: auto; }
+.home-page .service-strip.is-dragging { cursor: grabbing; }
 .home-page .service-strip img { -webkit-user-drag: none; }
 @media (min-width: 769px) and (min-height: 501px) {
   .home-page .site-header .container,
@@ -1667,6 +1668,10 @@ html[data-theme="dark"] {
 .kicker-green, .phone-green { color: var(--success); }
 .kicker-separator { color: var(--muted); }
 .intro-phone { font-variant-numeric: tabular-nums; }
+.phone-number { white-space: nowrap; }
+@media (max-width: 768px) {
+  .home-page .home-intro .intro-phone { font-size: clamp(1.3rem, 6vw, 2.1rem); }
+}
 
 /* Reuse the four colors in the home and call icons. */
 .dock-stop-blue { stop-color: var(--brand-link); }
