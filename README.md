@@ -1,4 +1,4 @@
-# HomeCare Solutions Nepal
+# Valley Gas Chulo & Appliance Repair
 
 Static, bilingual appliance-repair website for Kathmandu Valley.
 

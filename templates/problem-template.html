@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f5f5f7">
   <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function saved(){try{var v=localStorage.getItem("hc_theme");return v==="dark"||v==="light"?v:"auto";}catch(e){return"auto";}}function apply(){var mode=saved();var d=mode==="dark"||(mode==="auto"&&!!(mq&&mq.matches));document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",mode);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#1c1c1e":"#f5f5f7");}window.__hcApplyTheme=apply;apply();if(mq){var onCh=function(){if(saved()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",onCh);else if(mq.addListener)mq.addListener(onCh);}})();</script>
-  <title>{{TITLE}} | HomeCare Solutions</title>
+  <title>{{TITLE}}</title>
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="keywords" content="{{META_KEYWORDS}}">
   <meta name="robots" content="index, follow">
@@ -20,10 +20,10 @@
   {{HREFLANG_TAGS}}
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="{{TITLE}} | HomeCare Solutions Nepal">
+  <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{META_DESCRIPTION}}">
   <meta property="og:url" content="{{CANONICAL_URL}}">
-  <meta property="og:site_name" content="HomeCare Solutions Nepal">
+  <meta property="og:site_name" content="{{SITE_NAME}}">
   {{OG_IMAGE_TAG}}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{TITLE}}">
@@ -208,7 +208,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <h3>HomeCare Solutions Nepal</h3>
+          <h3>{{BRAND_NAME}}</h3>
           <p>Trusted doorstep repair, servicing, and gas/electrical safety checks for homes, apartments, hotels, and
             restaurants across Kathmandu Valley.</p>
           <div class="footer-socials">
@@ -272,7 +272,7 @@
         <div><span>Support &amp; Languages</span><strong>Raj Shah · Nepali, English, Hindi</strong></div>
       </div>
       <div class="footer-bottom">
-        <span>© <span data-year>2026</span> HomeCare Solutions Nepal — Kathmandu Valley.</span>
+        <span>© <span data-year>2026</span> {{BRAND_NAME}} — Kathmandu Valley.<br><small>Formerly HomeCare Solutions Nepal</small></span>
         <span><a href="{{ROOT}}sitemap.xml">Sitemap</a> · Made by <a
             href="https://rajababushah.vercel.app" target="_blank" rel="noopener">Rajababu Shah</a></span>
       </div>

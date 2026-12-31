@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all 160 problem pages and sitemap.xml for HomeCare Solutions.
+"""Generate all 160 problem pages and sitemap.xml for the site.
 
 Usage:
     python3 templates/generate.py
@@ -12,6 +12,7 @@ import json
 from flatten_routes import flatten, public_path
 from build_sitemap import write_sitemap
 from prepare_navigation import prepare_navigation
+from seo_metadata import page_title
 from pathlib import Path
 from urllib.parse import quote
 
@@ -26,6 +27,7 @@ PROBLEM_TEMPLATE_NE = TEMPLATES_DIR / "problem-template-ne.html"
 SITE_CONFIG = json.loads(CONFIG_JSON.read_text(encoding="utf-8"))
 SITE_URL = SITE_CONFIG["url"]
 BUSINESS_NAME = SITE_CONFIG["brand"]
+NEPALI_BUSINESS_NAME = SITE_CONFIG["nepaliBrand"]
 PHONE_DISPLAY = SITE_CONFIG["phoneDisplay"]
 WHATSAPP_NUMBER = SITE_CONFIG["whatsappNumber"]
 BUSINESS_EMAIL = SITE_CONFIG["email"]
@@ -354,9 +356,10 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
             "@type": "LocalBusiness",
             "@id": f"{SITE_URL}/#business",
             "name": BUSINESS_NAME,
-            "telephone": SITE_CONFIG["phoneHref"].split(":", 1)[1],
+            "alternateName": SITE_CONFIG["alternateNames"],
+            "telephone": SITE_CONFIG["schemaTelephone"],
             "email": BUSINESS_EMAIL,
-            "url": f"{SITE_URL}/",
+            "url": SITE_URL,
             "address": {
                 "@type": "PostalAddress",
                 "addressLocality": "Lalitpur",
@@ -365,28 +368,8 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
             },
             "sameAs": BUSINESS_SAME_AS,
             "areaServed": VALLEY_NEIGHBORHOODS,
-            "serviceType": [
-                "Cooking Range Repair and Service",
-                "Hob Chulo Repair",
-                "Cooktop Repair",
-                "Cook Top Repair",
-                "In-Built Chulha Repair and Fitting",
-                "Inbuilt Chula Repair",
-                "International Chula Repair",
-                "Bideshi Chula Repair",
-                "Gas Hob and Cooktop Repair",
-                "Gas Pipeline Fitting",
-                "Commercial Chulo Repair",
-                "AC Repair",
-                "Refrigerator Repair",
-                "Washing Machine Repair",
-                "Gas Geyser Repair",
-                "Gas Heater Repair",
-                "Microwave Oven Repair",
-                "Kitchen Chimney Cleaning and Repair",
-                "Garden and Patio Heater Repair",
-            ],
-            "openingHours": "Mo-Su 07:00-20:00",
+            "serviceType": SITE_CONFIG["serviceTypes"],
+            "openingHours": BUSINESS_HOURS,
         },
         {
             "@type": "BreadcrumbList",
@@ -456,7 +439,7 @@ def generate_problems() -> int:
                 else ""
             )
 
-            wa_text = f"Hi HomeCare Solutions, I need help with {item['short_title']} ({cat['label']}) in Kathmandu Valley."
+            wa_text = f"Hi {SITE_CONFIG['alternateNames'][0]}, I need help with {item['short_title']} ({cat['label']}) in Kathmandu Valley."
             wa_url = f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(wa_text)}"
 
             related_pool = [items[(idx + offset) % len(items)] for offset in range(1, min(len(items), 5))]
@@ -494,7 +477,9 @@ def generate_problems() -> int:
                 f'\n  <meta property="og:image:type" content="image/jpeg">'
             ) if _dim else ""
             replacements = {
-                "{{TITLE}}": esc(item["title"]),
+                "{{TITLE}}": esc(page_title(item["title"])),
+                "{{BRAND_NAME}}": esc(BUSINESS_NAME),
+                "{{SITE_NAME}}": esc(BUSINESS_NAME),
                 "{{H1}}": esc(item["h1"]),
                 "{{SHORT_TITLE}}": esc(item["short_title"]),
                 "{{SUBTITLE}}": esc(item["subtitle"]),
@@ -767,9 +752,10 @@ def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | 
             "@type": "LocalBusiness",
             "@id": f"{SITE_URL}/#business",
             "name": BUSINESS_NAME,
-            "telephone": SITE_CONFIG["phoneHref"].split(":", 1)[1],
+            "alternateName": SITE_CONFIG["alternateNames"],
+            "telephone": SITE_CONFIG["schemaTelephone"],
             "email": BUSINESS_EMAIL,
-            "url": f"{SITE_URL}/",
+            "url": SITE_URL,
             "address": {
                 "@type": "PostalAddress",
                 "addressLocality": "Lalitpur",
@@ -778,7 +764,8 @@ def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | 
             },
             "sameAs": BUSINESS_SAME_AS,
             "areaServed": VALLEY_NEIGHBORHOODS,
-            "openingHours": "Mo-Su 07:00-20:00",
+            "serviceType": SITE_CONFIG["serviceTypes"],
+            "openingHours": BUSINESS_HOURS,
         },
         {
             "@type": "BreadcrumbList",
@@ -844,7 +831,7 @@ def generate_problems_ne() -> int:
             en_link = f"{asset_root}{en_rel}"
             sev_key = item.get("severity", "medium")
             sev_label, sev_badge = SEVERITY_META_NE[sev_key]
-            wa_text = f"नमस्ते HomeCare Solutions, मलाई काठमाडौं उपत्यकामा {item['short_title']} ({cat['label']}) को लागि मद्दत चाहियो।"
+            wa_text = f"नमस्ते {SITE_CONFIG['alternateNames'][0]}, मलाई काठमाडौं उपत्यकामा {item['short_title']} ({cat['label']}) को लागि मद्दत चाहियो।"
             wa_url = f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(wa_text)}"
 
             related_pool = [items[(idx + offset) % len(items)] for offset in range(1, min(len(items), 5))]
@@ -895,7 +882,9 @@ def generate_problems_ne() -> int:
                 f'\n  <meta property="og:image:type" content="image/jpeg">'
             ) if _dim else ""
             replacements = {
-                "{{TITLE}}": esc(item["title"]),
+                "{{TITLE}}": esc(page_title(item["title"], nepali=True)),
+                "{{BRAND_NAME}}": esc(NEPALI_BUSINESS_NAME),
+                "{{SITE_NAME}}": esc(BUSINESS_NAME),
                 "{{H1}}": esc(item["h1"]),
                 "{{SHORT_TITLE}}": esc(item["short_title"]),
                 "{{SUBTITLE}}": esc(item["subtitle"]),

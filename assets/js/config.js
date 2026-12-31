@@ -1,6 +1,6 @@
 /* Auto-generated from templates/site-config.json by templates/generate.py */
 window.HOMECARE_CONFIG = {
-  "brand": "HomeCare Solutions Nepal",
+  "brand": "Valley Gas Chulo & Appliance Repair",
   "url": "https://homecaresolutions.store",
   "phoneDisplay": "+977 9705599988",
   "phoneShort": "9705599988",

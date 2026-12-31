@@ -1,4 +1,4 @@
-# HomeCare Solutions design
+# Valley Gas Chulo & Appliance Repair design
 
 The design uses a quiet, system-native interface for English and Nepali. The
 published homepage and floating Services window were reviewed on 31 December
