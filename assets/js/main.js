@@ -62,8 +62,46 @@
     });
   }
 
+  document.documentElement.classList.add("profile-ready");
+  if (dockSheet) {
+    dockSheet.querySelectorAll(".profile-grid").forEach(function (grid) {
+      grid.addEventListener("wheel", function (event) {
+        if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+        var limit = grid.scrollWidth - grid.clientWidth;
+        if (limit <= 0) return;
+        var delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? grid.clientWidth : 1);
+        var target = Math.max(0, Math.min(limit, grid.scrollLeft + delta));
+        if (target === grid.scrollLeft) return;
+        event.preventDefault();
+        grid.scrollLeft = target;
+      }, { passive: false });
+    });
+    dockSheet.querySelectorAll("[data-profile-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var index = tab.getAttribute("data-profile-tab");
+        dockSheet.querySelectorAll("[data-profile-tab]").forEach(function (item) {
+          item.setAttribute("aria-selected", String(item === tab));
+        });
+        dockSheet.querySelectorAll("[data-profile-panel]").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-profile-panel") !== index;
+        });
+      });
+    });
+  }
+
+  document.querySelectorAll('a[href="#areas"]').forEach(function (link) {
+    if (!document.body.classList.contains("home-page") || !dockMenuBtn) return;
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      if (dockMenuBtn.getAttribute("aria-expanded") !== "true") dockMenuBtn.click();
+      var tab = dockSheet.querySelector('[data-profile-tab="1"]');
+      if (tab) tab.click();
+    });
+  });
+
   if (dockMenuBtn && dockSheet) {
     function setSheet(open) {
+      dockSheet.hidden = !open;
       dockSheet.classList.toggle("is-open", open);
       dockSheet.setAttribute("aria-hidden", String(!open));
       dockMenuBtn.setAttribute("aria-expanded", String(open));
@@ -73,6 +111,11 @@
     dockMenuBtn.addEventListener("click", function (e) {
       e.stopPropagation();
       setSheet(!dockSheet.classList.contains("is-open"));
+    });
+    var closeSheet = dockSheet.querySelector("[data-sheet-close]");
+    if (closeSheet) closeSheet.addEventListener("click", function () {
+      setSheet(false);
+      dockMenuBtn.focus();
     });
     dockSheet.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
@@ -214,6 +257,15 @@
       if (next) next.disabled = index === cards.length - 1;
     }
 
+    function cardPosition(card) {
+      var bounds = strip.getBoundingClientRect(), rect = card.getBoundingClientRect();
+      var target = strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2;
+      if (window.matchMedia("(min-width: 769px)").matches) {
+        target = strip.scrollLeft + rect.left - bounds.left - 8;
+      }
+      return Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, target));
+    }
+
     function nearest() {
       var bounds = strip.getBoundingClientRect();
       var center = bounds.left + bounds.width / 2;
@@ -221,7 +273,7 @@
       var distance = Infinity;
       cards.forEach(function (card, i) {
         var rect = card.getBoundingClientRect();
-        var delta = Math.abs(rect.left + rect.width / 2 - center);
+        var delta = window.matchMedia("(min-width: 769px)").matches ? Math.abs(cardPosition(card) - strip.scrollLeft) : Math.abs(rect.left + rect.width / 2 - center);
         if (delta < distance) { distance = delta; best = i; }
       });
       return best;
@@ -236,7 +288,7 @@
       var bounds = strip.getBoundingClientRect();
       var rect = card.getBoundingClientRect();
       strip.scrollTo({
-        left: strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2,
+        left: cardPosition(card),
         behavior: reducedMotion ? "auto" : "smooth"
       });
       window.clearTimeout(scrollTimer);

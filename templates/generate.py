@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-from flatten_routes import flatten, public_path
+from flatten_routes import flatten, public_path, file_path
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
@@ -945,7 +945,7 @@ def generate_config_js() -> None:
         "facebook": SITE_CONFIG["facebook"],
         "instagram": SITE_CONFIG["instagram"],
         "services": [
-            {**service, "page": public_path(Path(service["page"]).name)}
+            {**service, "page": file_path(Path(service["page"]).name)}
             for service in SITE_CONFIG["services"]
         ],
     }

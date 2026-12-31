@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f8fafc">
-  <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function saved(){try{var v=localStorage.getItem("hc_theme");return v==="dark"||v==="light"?v:"auto";}catch(e){return"auto";}}function apply(){var mode=saved();var d=mode==="dark"||(mode==="auto"&&!!(mq&&mq.matches));document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",mode);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0f172a":"#f8fafc");}window.__hcApplyTheme=apply;apply();if(mq){var onCh=function(){if(saved()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",onCh);else if(mq.addListener)mq.addListener(onCh);}})();</script>
+  <meta name="theme-color" content="#f8f9fa">
+  <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function saved(){try{var v=localStorage.getItem("hc_theme");return v==="dark"||v==="light"?v:"auto";}catch(e){return"auto";}}function apply(){var mode=saved();var d=mode==="dark"||(mode==="auto"&&!!(mq&&mq.matches));document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",mode);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#202124":"#f8f9fa");}window.__hcApplyTheme=apply;apply();if(mq){var onCh=function(){if(saved()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",onCh);else if(mq.addListener)mq.addListener(onCh);}})();</script>
   <title>{{TITLE}} | HomeCare Solutions</title>
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="keywords" content="{{META_KEYWORDS}}">
@@ -302,35 +302,13 @@
   </footer>
 
   <button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top>↑</button>
-  <div class="dock-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="Services and settings">
-    <p class="dock-sheet-heading">Repair services</p>
-    <div class="dock-service-list">
-    <a class="dock-service-link" href="/ac-repair-kathmandu">AC Repair</a>
-    <a class="dock-service-link" href="/washing-machine-repair-kathmandu">Washing Machine Repair</a>
-    <a class="dock-service-link" href="/refrigerator-fridge-repair-kathmandu">Refrigerator Repair</a>
-    <a class="dock-service-link" href="/gas-stove-hob-repair-kathmandu">Gas Stove / Gas Hob Repair</a>
-    <a class="dock-service-link" href="/cooking-range-repair-kathmandu">Cooking Range Repair</a>
-    <a class="dock-service-link" href="/hotel-commercial-chulo-repair-kathmandu">Hotel Box Burner Repair</a>
-    <a class="dock-service-link" href="/gas-geyser-repair-kathmandu">Gas Geyser Repair</a>
-    <a class="dock-service-link" href="/gas-heater-repair-kathmandu">Gas Heater Repair</a>
-    <a class="dock-service-link" href="/microwave-oven-repair-kathmandu">Microwave Oven Repair</a>
-    <a class="dock-service-link" href="/chimney-cleaning-repair-kathmandu">Chimney Cleaning &amp; Servicing</a>
-    <a class="dock-service-link" href="/garden-patio-heater-repair-kathmandu">Garden Heater Repair</a>
-    </div>
-    <div class="dock-sheet-sep" role="separator"></div>
-    <a class="dock-sheet-link" href="{{NEPALI_LINK}}" hreflang="ne" lang="ne">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      <span>नेपाली भाषा</span>
-    </a>
-    <div class="dock-theme-row">
-      <span class="dock-theme-label">Appearance</span>
-      <div class="dock-segmented" role="group" aria-label="Appearance">
-        <button class="dock-seg-btn is-active" type="button" data-theme-opt="auto" aria-pressed="true">Auto</button>
-        <button class="dock-seg-btn" type="button" data-theme-opt="light" aria-pressed="false">Light</button>
-        <button class="dock-seg-btn" type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-  </div>
+  <div class="dock-sheet service-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="Services" hidden>
+ <div class="service-sheet-header"><strong>Explore services</strong><button type="button" data-sheet-close aria-label="Close">×</button></div>
+ <div class="profile-tabs" role="tablist"><button type="button" data-profile-tab="0" aria-selected="true" role="tab">Services</button><button type="button" data-profile-tab="1" aria-selected="false" role="tab">Areas</button></div>
+ <div class="profile-panel" data-profile-panel="0"><div class="profile-grid service-grid"><a href="/ac-repair-kathmandu"><span>AC Repair</span></a><a href="/washing-machine-repair-kathmandu"><span>Washing Machine Repair</span></a><a href="/refrigerator-fridge-repair-kathmandu"><span>Refrigerator Repair</span></a><a href="/gas-stove-hob-repair-kathmandu"><span>Gas Stove / Gas Hob Repair</span></a><a href="/cooking-range-repair-kathmandu"><span>Cooking Range Repair</span></a><a href="/hotel-commercial-chulo-repair-kathmandu"><span>Hotel Box Burner Repair</span></a><a href="/gas-geyser-repair-kathmandu"><span>Gas Geyser Repair</span></a><a href="/gas-heater-repair-kathmandu"><span>Gas Heater Repair</span></a><a href="/microwave-oven-repair-kathmandu"><span>Microwave Oven Repair</span></a><a href="/chimney-cleaning-repair-kathmandu"><span>Chimney Cleaning &amp; Servicing</span></a><a href="/garden-patio-heater-repair-kathmandu"><span>Garden Heater Repair</span></a></div></div>
+ <div class="profile-panel" data-profile-panel="1" hidden><div class="profile-grid area-grid"><a href="/appliance-repair-kathmandu">Kathmandu</a><a href="/appliance-repair-thankot">Thankot</a><a href="/appliance-repair-balaju">Balaju</a><a href="/appliance-repair-bhaktapur">Bhaktapur</a><a href="/appliance-repair-lalitpur-patan">Lalitpur / Patan</a><a href="/appliance-repair-baneshwor">Baneshwor</a><a href="/appliance-repair-kalanki">Kalanki</a><a href="/appliance-repair-koteshwor">Koteshwor</a><a href="/appliance-repair-maharajgunj">Maharajgunj</a><a href="/appliance-repair-thamel">Thamel</a><a href="/appliance-repair-kirtipur">Kirtipur</a><a href="/appliance-repair-budhanilkantha">Budhanilkantha</a><a href="/appliance-repair-bouddha">Bouddha</a><a href="/appliance-repair-imadol">Imadol</a><a href="/appliance-repair-satdobato">Satdobato</a><a href="/appliance-repair-madhyapur-thimi">Madhyapur Thimi</a></div></div>
+ <div class="service-sheet-settings"><div class="settings-group"><span class="settings-label">Language</span><div class="dock-segmented language-segmented" role="group" aria-label="Language"><span class="dock-seg-btn is-active" aria-current="page">English</span><a class="dock-seg-btn" href="{{NEPALI_LINK}}" hreflang="ne" lang="ne">नेपाली</a></div></div><div class="settings-group"><span class="settings-label">Appearance</span><div class="dock-segmented" role="group" aria-label="Appearance"><button class="dock-seg-btn" data-theme-opt="auto" type="button">Auto</button><button class="dock-seg-btn" data-theme-opt="light" type="button">Light</button><button class="dock-seg-btn" data-theme-opt="dark" type="button">Dark</button></div></div></div>
+ </div>
   <nav class="floating-dock" aria-label="Quick navigation">
     <a class="dock-item dock-item-home" data-dock-home href="/">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
@@ -344,10 +322,7 @@
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24m4.52 10.35c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.42c.08-.17.04-.31-.02-.44s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29"/></svg>
       <span>WhatsApp</span>
     </a>
-    <button class="dock-item" type="button" data-dock-menu aria-expanded="false" aria-controls="dock-services-sheet">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
-      <span>Services</span>
-    </button>
+    <button class="dock-item" type="button" data-dock-menu aria-expanded="false" aria-controls="dock-services-sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>Services</span></button>
   </nav>
   <script src="{{ROOT}}assets/js/config.js?v={{CFG_VER}}" defer></script>
   <script src="{{ROOT}}assets/js/main.js?v={{JS_VER}}" defer></script>

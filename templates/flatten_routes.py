@@ -18,11 +18,20 @@ JSON_HREF = re.compile(r'("href"\s*:\s*")([^"]+)(")')
 
 
 def public_path(path):
+    path = path.removeprefix("pages/")
     if path == "index.html":
         return "/"
     if path == "ne/index.html":
-        return "/ne/"
-    return "/" + path.removesuffix(".html")
+        return "/pages/ne/"
+    return "/pages/" + path.removesuffix(".html")
+
+
+def file_path(path):
+    """A link to an actual file also works on ordinary static file servers."""
+    public = public_path(path)
+    if public == "/":
+        return public
+    return public + "index.html" if public.endswith("/") else public + ".html"
 
 
 def flatten():
@@ -54,7 +63,11 @@ def flatten():
             resolved = posixpath.join(resolved, "index.html") if resolved else "index.html"
         dest = routes.get(resolved, resolved)
         if dest.endswith(".html"):
-            result = public_path(dest)
+            result = file_path(dest)
+        elif (ROOT / "pages" / (dest + ".html")).is_file():
+            result = file_path(dest + ".html")
+        elif dest == "ne" or dest == "ne/index":
+            result = file_path("ne/index.html")
         else:
             result = "/" + dest
         return result + ("?" + parts.query if parts.query else "") + ("#" + parts.fragment if parts.fragment else "")
@@ -72,9 +85,13 @@ def flatten():
         content = ATTR.sub(lambda m: m["key"] + m["q"] + rewrite(m["url"], rel) + m["q"], content)
         content = JSON_HREF.sub(lambda m: m[1] + rewrite(m[2], rel) + m[3], content)
         # Canonicals, structured data, and social metadata use absolute URLs.
-        content = re.sub(re.escape(SITE) + r'/[A-Za-z0-9_./-]+',
-                         lambda m: rewrite(m[0], rel), content)
-        dest = ROOT / routes.get(rel, rel)
+        def canonical_url(match):
+            url = rewrite(match[0], rel)
+            if url.startswith(SITE + "/pages/"):
+                url = url.removesuffix("index.html") if url.endswith("/index.html") else url.removesuffix(".html")
+            return url
+        content = re.sub(re.escape(SITE) + r'/[A-Za-z0-9_./-]+', canonical_url, content)
+        dest = ROOT / "pages" / routes[rel] if rel in routes else path
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists() or dest.read_text(encoding="utf-8") != content:
             dest.write_text(content, encoding="utf-8")
@@ -95,6 +112,16 @@ def flatten():
         redirects.append(f"/{old} {public_path(new)} 301")
         redirects.append(f"/{old.removesuffix('.html')} {public_path(new)} 301")
     redirects.extend(["", "# Retired booking URLs", "/book / 301", "/book.html / 301"])
+    redirects.extend(["", "# Redirect previous short URLs to the published pages."])
+    for page in sorted((ROOT / "pages").rglob("*.html")):
+        physical = page.relative_to(ROOT).as_posix()
+        public = public_path(physical)
+        old = "/" + physical.removeprefix("pages/").removesuffix(".html")
+        if old.endswith("/index"):
+            old = old.removesuffix("index")
+        redirects.append(f"{old} {public} 301")
+        redirects.append(f"{old.rstrip('/')}.html {public} 301" if old.endswith("/")
+                         else f"{old}.html {public} 301")
     (ROOT / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
 
 

@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f8fafc">
-  <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function saved(){try{var v=localStorage.getItem("hc_theme");return v==="dark"||v==="light"?v:"auto";}catch(e){return"auto";}}function apply(){var mode=saved();var d=mode==="dark"||(mode==="auto"&&!!(mq&&mq.matches));document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",mode);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0f172a":"#f8fafc");}window.__hcApplyTheme=apply;apply();if(mq){var onCh=function(){if(saved()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",onCh);else if(mq.addListener)mq.addListener(onCh);}})();</script>
+  <meta name="theme-color" content="#f8f9fa">
+  <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function saved(){try{var v=localStorage.getItem("hc_theme");return v==="dark"||v==="light"?v:"auto";}catch(e){return"auto";}}function apply(){var mode=saved();var d=mode==="dark"||(mode==="auto"&&!!(mq&&mq.matches));document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",mode);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#202124":"#f8f9fa");}window.__hcApplyTheme=apply;apply();if(mq){var onCh=function(){if(saved()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",onCh);else if(mq.addListener)mq.addListener(onCh);}})();</script>
   <title>{{TITLE}} | HomeCare Solutions</title>
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="keywords" content="{{META_KEYWORDS}}">
@@ -285,35 +285,13 @@
   </footer>
 
   <button class="back-to-top" type="button" aria-label="माथि जानुहोस्" data-back-to-top>↑</button>
-  <div class="dock-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="सेवा र सेटिङ">
-    <p class="dock-sheet-heading">मर्मत सेवाहरू</p>
-    <div class="dock-service-list">
-    <a class="dock-service-link" href="/ne/ac-repair-kathmandu">एसी मर्मत</a>
-    <a class="dock-service-link" href="/ne/washing-machine-repair-kathmandu">वासिङ मेसिन मर्मत</a>
-    <a class="dock-service-link" href="/ne/refrigerator-fridge-repair-kathmandu">फ्रिज मर्मत</a>
-    <a class="dock-service-link" href="/ne/gas-stove-hob-repair-kathmandu">ग्यास चुलो र हब मर्मत</a>
-    <a class="dock-service-link" href="/ne/cooking-range-repair-kathmandu">कुकिङ रेन्ज मर्मत</a>
-    <a class="dock-service-link" href="/ne/hotel-commercial-chulo-repair-kathmandu">व्यावसायिक चुलो मर्मत</a>
-    <a class="dock-service-link" href="/ne/gas-geyser-repair-kathmandu">ग्यास गिजर मर्मत</a>
-    <a class="dock-service-link" href="/ne/gas-heater-repair-kathmandu">ग्यास हिटर मर्मत</a>
-    <a class="dock-service-link" href="/ne/microwave-oven-repair-kathmandu">माइक्रोवेभ मर्मत</a>
-    <a class="dock-service-link" href="/ne/chimney-cleaning-repair-kathmandu">चिम्नी सफाइ र मर्मत</a>
-    <a class="dock-service-link" href="/ne/garden-patio-heater-repair-kathmandu">गर्डेन हिटर मर्मत</a>
-    </div>
-    <div class="dock-sheet-sep" role="separator"></div>
-    <a class="dock-sheet-link" href="{{ENGLISH_LINK}}" hreflang="en" lang="en">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      <span>English</span>
-    </a>
-    <div class="dock-theme-row">
-      <span class="dock-theme-label">थिम</span>
-      <div class="dock-segmented" role="group" aria-label="थिम">
-        <button class="dock-seg-btn is-active" type="button" data-theme-opt="auto" aria-pressed="true">स्वतः</button>
-        <button class="dock-seg-btn" type="button" data-theme-opt="light" aria-pressed="false">उज्यालो</button>
-        <button class="dock-seg-btn" type="button" data-theme-opt="dark" aria-pressed="false">अँध्यारो</button>
-      </div>
-    </div>
-  </div>
+  <div class="dock-sheet service-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="Services" hidden>
+ <div class="service-sheet-header"><strong>सेवाहरू</strong><button type="button" data-sheet-close aria-label="Close">×</button></div>
+ <div class="profile-tabs" role="tablist"><button type="button" data-profile-tab="0" aria-selected="true" role="tab">सेवा</button><button type="button" data-profile-tab="1" aria-selected="false" role="tab">क्षेत्र</button></div>
+ <div class="profile-panel" data-profile-panel="0"><div class="profile-grid service-grid"><a href="/ne/ac-repair-kathmandu"><span>एसी मर्मत</span></a><a href="/ne/washing-machine-repair-kathmandu"><span>वासिङ मेसिन मर्मत</span></a><a href="/ne/refrigerator-fridge-repair-kathmandu"><span>फ्रिज मर्मत</span></a><a href="/ne/gas-stove-hob-repair-kathmandu"><span>ग्यास चुलो र हब मर्मत</span></a><a href="/ne/cooking-range-repair-kathmandu"><span>कुकिङ रेन्ज मर्मत</span></a><a href="/ne/hotel-commercial-chulo-repair-kathmandu"><span>व्यावसायिक चुलो मर्मत</span></a><a href="/ne/gas-geyser-repair-kathmandu"><span>ग्यास गिजर मर्मत</span></a><a href="/ne/gas-heater-repair-kathmandu"><span>ग्यास हिटर मर्मत</span></a><a href="/ne/microwave-oven-repair-kathmandu"><span>माइक्रोवेभ मर्मत</span></a><a href="/ne/chimney-cleaning-repair-kathmandu"><span>चिम्नी सफाइ र मर्मत</span></a><a href="/ne/garden-patio-heater-repair-kathmandu"><span>गर्डेन हिटर मर्मत</span></a></div></div>
+ <div class="profile-panel" data-profile-panel="1" hidden><div class="profile-grid area-grid"><a href="/ne/appliance-repair-kathmandu">Kathmandu</a><a href="/ne/appliance-repair-thankot">Thankot</a><a href="/ne/appliance-repair-balaju">Balaju</a><a href="/ne/appliance-repair-bhaktapur">Bhaktapur</a><a href="/ne/appliance-repair-lalitpur-patan">Lalitpur / Patan</a><a href="/ne/appliance-repair-baneshwor">Baneshwor</a><a href="/ne/appliance-repair-kalanki">Kalanki</a><a href="/ne/appliance-repair-koteshwor">Koteshwor</a><a href="/ne/appliance-repair-maharajgunj">Maharajgunj</a><a href="/ne/appliance-repair-thamel">Thamel</a><a href="/ne/appliance-repair-kirtipur">Kirtipur</a><a href="/ne/appliance-repair-budhanilkantha">Budhanilkantha</a><a href="/ne/appliance-repair-bouddha">Bouddha</a><a href="/ne/appliance-repair-imadol">Imadol</a><a href="/ne/appliance-repair-satdobato">Satdobato</a><a href="/ne/appliance-repair-madhyapur-thimi">Madhyapur Thimi</a></div></div>
+ <div class="service-sheet-settings"><div class="settings-group"><span class="settings-label">भाषा</span><div class="dock-segmented language-segmented" role="group" aria-label="भाषा"><a class="dock-seg-btn" href="{{ENGLISH_LINK}}" hreflang="en" lang="en">English</a><span class="dock-seg-btn is-active" aria-current="page">नेपाली</span></div></div><div class="settings-group"><span class="settings-label">थिम</span><div class="dock-segmented" role="group" aria-label="थिम"><button class="dock-seg-btn" data-theme-opt="auto" type="button">स्वचालित</button><button class="dock-seg-btn" data-theme-opt="light" type="button">उज्यालो</button><button class="dock-seg-btn" data-theme-opt="dark" type="button">अँध्यारो</button></div></div></div>
+ </div>
   <nav class="floating-dock" aria-label="छिटो नेभिगेसन">
     <a class="dock-item dock-item-home" data-dock-home href="/ne/">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
