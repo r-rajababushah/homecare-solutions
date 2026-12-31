@@ -1615,10 +1615,15 @@ html[data-theme="dark"] {
   --google-green: #81c995;
 }
 
-/* The first desktop card starts at the edge. Subsequent cards can center. */
-.home-page .service-strip.has-pointer-drag { touch-action: pan-y; user-select: none; }
-.home-page .service-strip.has-carousel-motion { scroll-snap-type: none; scroll-behavior: auto; }
-.home-page .service-strip.is-dragging { cursor: grabbing; }
+/* Native touch scrolling keeps momentum and snaps to each card. */
+.home-page .service-strip {
+  touch-action: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.home-page .service-strip > .service-card { scroll-snap-align: center; scroll-snap-stop: always; }
+.home-page .service-strip.is-manual-scroll { scroll-snap-type: none; cursor: grabbing; }
 .home-page .service-strip img { -webkit-user-drag: none; }
 @media (min-width: 769px) and (min-height: 501px) {
   .home-page .site-header .container,
@@ -1641,7 +1646,7 @@ html[data-theme="dark"] {
   }
 }
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
-  .home-page .service-strip { cursor: grab; }
+  .home-page .service-strip { cursor: grab; user-select: none; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .home-page .service-strip {

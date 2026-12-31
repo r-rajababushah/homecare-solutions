@@ -209,9 +209,9 @@
     var next = document.querySelector("[data-strip-next]");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var selected = -1;
-    var motionFrame = 0, motionVelocity = 0, scrollTimer = 0;
-    var drag = null, wheelGesture = null, wheelTimer = 0, ignoreClickUntil = 0;
-    strip.classList.add("has-carousel-motion");
+    var positions = [], requested = null, selectionFrame = 0, settleTimer = 0;
+    var drag = null, ignoreClickUntil = 0;
+    var wheelAmount = 0, wheelLocked = false, wheelTimer = 0;
 
     function fitHeading() {
       if (!heading) return;
@@ -259,145 +259,98 @@
       if (next) next.disabled = index === cards.length - 1;
     }
 
-    function cardPosition(card) {
+    function measureCards() {
+      var bounds = strip.getBoundingClientRect();
       var startAligned = window.getComputedStyle(strip).getPropertyValue("--start-aligned").trim() === "1";
-      if (startAligned && card === cards[0]) return 0;
-      var bounds = strip.getBoundingClientRect(), rect = card.getBoundingClientRect();
-      var target = strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2;
-      return Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, target));
+      var limit = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      positions = cards.map(function (card, index) {
+        if (startAligned && index === 0) return 0;
+        var rect = card.getBoundingClientRect();
+        var center = strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2;
+        return Math.max(0, Math.min(limit, center));
+      });
     }
 
     function nearest() {
       var best = 0, distance = Infinity;
-      cards.forEach(function (card, i) {
-        var delta = Math.abs(cardPosition(card) - strip.scrollLeft);
-        if (delta < distance) { distance = delta; best = i; }
+      positions.forEach(function (position, index) {
+        var delta = Math.abs(position - strip.scrollLeft);
+        if (delta < distance) { best = index; distance = delta; }
       });
       return best;
     }
 
-    function stopMotion() {
-      if (motionFrame) window.cancelAnimationFrame(motionFrame);
-      motionFrame = 0;
-      motionVelocity = 0;
+    function scheduleSettle() {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(function () {
+        if (drag && drag.moved) return;
+        requested = null;
+        strip.classList.remove("is-manual-scroll");
+        select(nearest());
+      }, 160);
     }
 
-    // A critically damped spring keeps rapid changes and release motion continuous.
-    function animateTo(target, instant, initialVelocity) {
-      var velocity = typeof initialVelocity === "number" ? initialVelocity : motionVelocity;
-      stopMotion();
-      var position = strip.scrollLeft;
-      if (instant || reducedMotion || Math.abs(target - position) < 0.5) {
-        strip.scrollLeft = target;
-        return;
-      }
-      var direction = Math.sign(target - position);
-      motionVelocity = Math.sign(velocity) === direction
-        ? direction * Math.min(Math.abs(velocity), Math.abs(target - position) * 12, 3000) : 0;
-      var lastTime = window.performance.now();
-      var limit = Math.max(0, strip.scrollWidth - strip.clientWidth);
-
-      function tick(time) {
-        var dt = Math.min(0.032, Math.max(0.001, (time - lastTime) / 1000));
-        lastTime = time;
-        var distance = target - position;
-        motionVelocity += (220 * distance - 30 * motionVelocity) * dt;
-        var nextPosition = position + motionVelocity * dt;
-        if (distance * (target - nextPosition) <= 0 ||
-            (Math.abs(target - nextPosition) < 0.5 && Math.abs(motionVelocity) < 10)) {
-          strip.scrollLeft = target;
-          motionFrame = 0;
-          motionVelocity = 0;
-          return;
-        }
-        position = Math.max(0, Math.min(limit, nextPosition));
-        strip.scrollLeft = position;
-        motionFrame = window.requestAnimationFrame(tick);
-      }
-      motionFrame = window.requestAnimationFrame(tick);
-    }
-
-    function centerCard(index, instant, velocity) {
+    function centerCard(index, instant) {
       index = Math.max(0, Math.min(cards.length - 1, index));
       if (!cards[index]) return;
-      window.clearTimeout(scrollTimer);
-      window.clearTimeout(wheelTimer);
-      wheelGesture = null;
+      requested = index;
       select(index);
-      animateTo(cardPosition(cards[index]), instant, velocity);
+      strip.scrollTo({
+        left: positions[index],
+        behavior: instant || reducedMotion ? "auto" : "smooth"
+      });
+      scheduleSettle();
     }
 
-    function gestureBounds(index, start) {
-      return {
-        min: Math.min(start, cardPosition(cards[Math.max(0, index - 1)])),
-        max: Math.max(start, cardPosition(cards[Math.min(cards.length - 1, index + 1)]))
-      };
-    }
-
-    function moveWithinBounds(position, bounds) {
-      if (position < bounds.min) position = bounds.min + (position - bounds.min) * 0.18;
-      if (position > bounds.max) position = bounds.max + (position - bounds.max) * 0.18;
-      strip.scrollLeft = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, position));
-    }
-
-    // Native scrolling remains available to browsers without pointer events.
+    // Follow the actual scroll position, including native touch and trackpad swipes.
     strip.addEventListener("scroll", function () {
-      if (motionFrame || drag || wheelGesture) return;
-      window.clearTimeout(scrollTimer);
-      scrollTimer = window.setTimeout(function () {
-        centerCard(nearest());
-      }, 120);
+      if (!selectionFrame) selectionFrame = window.requestAnimationFrame(function () {
+        selectionFrame = 0;
+        if (requested === null) select(nearest());
+      });
+      if (!drag || !drag.moved) scheduleSettle();
     }, { passive: true });
 
+    function takeOverScroll() {
+      if (requested !== null) {
+        requested = null;
+        select(nearest());
+      }
+      window.clearTimeout(settleTimer);
+    }
+    strip.addEventListener("touchstart", takeOverScroll, { passive: true });
+
+    // Mouse dragging is optional. Touch and pen gestures use the browser scroller.
     if (window.PointerEvent) {
-      strip.classList.add("has-pointer-drag");
       strip.addEventListener("pointerdown", function (event) {
-        if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-        var interrupted = !!motionFrame || !!wheelGesture;
-        stopMotion();
-        window.clearTimeout(scrollTimer);
-        window.clearTimeout(wheelTimer);
-        wheelGesture = null;
-        var start = strip.scrollLeft, now = window.performance.now();
-        drag = {
-          id: event.pointerId, x: event.clientX, y: event.clientY,
-          scroll: start, index: selected, moved: false, interrupted: interrupted,
-          lastX: event.clientX, lastTime: now, velocity: 0,
-          bounds: gestureBounds(selected, start)
-        };
+        takeOverScroll();
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        drag = { id: event.pointerId, x: event.clientX, scroll: strip.scrollLeft, index: selected, moved: false };
       });
       window.addEventListener("pointermove", function (event) {
         if (!drag || event.pointerId !== drag.id) return;
-        var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        var dx = event.clientX - drag.x;
         if (!drag.moved) {
-          if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
+          if (Math.abs(dx) < 6) return;
           drag.moved = true;
-          strip.classList.add("is-dragging");
+          strip.classList.add("is-manual-scroll");
+          drag.scroll = strip.scrollLeft + dx;
           if (strip.setPointerCapture) strip.setPointerCapture(event.pointerId);
         }
         event.preventDefault();
-        var now = window.performance.now();
-        var speed = -(event.clientX - drag.lastX) * 1000 / Math.max(8, now - drag.lastTime);
-        drag.velocity = drag.velocity * 0.6 + speed * 0.4;
-        drag.lastX = event.clientX;
-        drag.lastTime = now;
-        moveWithinBounds(drag.scroll - dx, drag.bounds);
+        var lower = Math.min(drag.scroll, positions[Math.max(0, drag.index - 1)]);
+        var upper = Math.max(drag.scroll, positions[Math.min(cards.length - 1, drag.index + 1)]);
+        strip.scrollLeft = Math.max(lower, Math.min(upper, drag.scroll - dx));
       }, { passive: false });
       function finishDrag(event, cancelled) {
         if (!drag || event.pointerId !== drag.id) return;
         var current = drag;
         drag = null;
-        if (!current.moved) {
-          if (current.interrupted) centerCard(current.index);
-          return;
-        }
-        strip.classList.remove("is-dragging");
+        if (!current.moved) return;
         ignoreClickUntil = Date.now() + 350;
         var dx = event.clientX - current.x;
-        var fresh = window.performance.now() - current.lastTime < 100;
-        var flick = fresh && Math.abs(current.velocity) > 450 && Math.abs(dx) >= 18;
-        var step = !cancelled && (Math.abs(dx) >= 35 || flick) ? (dx < 0 ? 1 : -1) : 0;
-        centerCard(current.index + step, false, !cancelled && fresh ? current.velocity : 0);
+        var step = !cancelled && Math.abs(dx) >= 35 ? (dx < 0 ? 1 : -1) : 0;
+        centerCard(current.index + step);
       }
       window.addEventListener("pointerup", function (event) { finishDrag(event, false); });
       window.addEventListener("pointercancel", function (event) { finishDrag(event, true); });
@@ -410,29 +363,21 @@
       }, true);
     }
 
-    // Follow trackpad and wheel input directly, then settle on the adjacent card.
+    // Step once per wheel or trackpad gesture. Touch scrolling remains native.
     strip.addEventListener("wheel", function (event) {
       if (event.ctrlKey || drag) return;
-      var delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!delta) return;
+      var movement = Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (!movement) return;
       event.preventDefault();
-      if (event.deltaMode === 1) delta *= 16;
-      if (event.deltaMode === 2) delta *= strip.clientWidth;
-      if (!wheelGesture) {
-        stopMotion();
-        window.clearTimeout(scrollTimer);
-        var start = strip.scrollLeft;
-        wheelGesture = { index: selected, start: start, amount: 0, bounds: gestureBounds(selected, start) };
+      var delta = movement * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientWidth : 1);
+      if (wheelAmount && Math.sign(delta) !== Math.sign(wheelAmount)) wheelAmount = 0;
+      wheelAmount += delta;
+      if (!wheelLocked && Math.abs(wheelAmount) >= 28) {
+        centerCard(selected + (wheelAmount > 0 ? 1 : -1));
+        wheelLocked = true;
       }
-      wheelGesture.amount += delta;
-      moveWithinBounds(wheelGesture.start + wheelGesture.amount, wheelGesture.bounds);
       window.clearTimeout(wheelTimer);
-      wheelTimer = window.setTimeout(function () {
-        var current = wheelGesture;
-        if (!current) return;
-        var step = Math.abs(current.amount) >= 28 ? (current.amount > 0 ? 1 : -1) : 0;
-        centerCard(current.index + step);
-      }, 140);
+      wheelTimer = window.setTimeout(function () { wheelAmount = 0; wheelLocked = false; }, 160);
     }, { passive: false });
 
     cards.forEach(function (card, i) {
@@ -458,9 +403,11 @@
       }
     });
     window.addEventListener("resize", function () {
+      measureCards();
       fitHeading();
       if (selected >= 0) centerCard(selected, true);
     }, { passive: true });
+    measureCards();
     select(0);
     fitHeading();
   }
