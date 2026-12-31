@@ -44,6 +44,8 @@
   --footer-bg: #f1f3f4;
   --dock-bg: rgba(255, 255, 255, 0.97);
   --dock-line: #dadce0;
+  --dock-bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  --dock-height: 62px;
   --font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Devanagari", sans-serif;
   --font-deva: "Noto Sans Devanagari", "Roboto", -apple-system, BlinkMacSystemFont, "Mangal", sans-serif;
   --container: 1280px;
@@ -1050,7 +1052,8 @@ a.brand-chip:hover {
   display: none;
   position: fixed;
   left: 50%;
-  bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  bottom: var(--dock-bottom);
+  min-height: var(--dock-height);
   transform: translateX(-50%);
   z-index: 95;
   width: min(calc(100% - 28px), 400px);
@@ -1114,7 +1117,7 @@ html[data-theme="dark"] .dock-item.is-open {
   display: none;
   position: fixed;
   left: 50%;
-  bottom: calc(max(14px, calc(env(safe-area-inset-bottom) + 10px)) + 72px);
+  bottom: calc(var(--dock-bottom) + var(--dock-height) + 10px);
   z-index: 96;
   width: min(calc(100% - 32px), 328px);
   padding: 8px;
@@ -1233,6 +1236,7 @@ html[data-theme="dark"] .dock-seg-btn.is-active {
   .lang-toggle { display: none; }
 }
 @media (max-width: 360px) {
+  :root { --dock-height: 58px; }
   .floating-dock { width: calc(100% - 28px); padding: 4px; gap: 2px; }
   .dock-item { min-height: 48px; font-size: 10px; padding: 5px 6px; }
   .dock-item svg { width: 20px; height: 20px; }
@@ -1512,6 +1516,18 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   .home-page .service-strip { width: 100%; margin: 0; padding-inline: 6px; }
   .home-page .contact-panel { grid-column: 2; grid-row: 2; align-self: center; }
   .home-page .home-intro { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; }
+}
+
+/* Keep a consistent space between the phone card and the floating dock. */
+@media (max-width: 768px) {
+  .home-page {
+    --home-dock-gap: 24px;
+    padding-bottom: calc(var(--dock-bottom) + var(--dock-height) + var(--home-dock-gap));
+  }
+  .home-page .home-hero-section {
+    align-items: flex-end;
+    padding-bottom: 0;
+  }
 }
 
 /* A small four-color detail connects the brand mark and selected home card. */
