@@ -63,21 +63,6 @@
   }
 
   document.documentElement.classList.add("profile-ready");
-  if (dockSheet) {
-    dockSheet.querySelectorAll(".profile-grid").forEach(function (grid) {
-      grid.addEventListener("wheel", function (event) {
-        if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-        var limit = grid.scrollWidth - grid.clientWidth;
-        if (limit <= 0) return;
-        var delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? grid.clientWidth : 1);
-        var target = Math.max(0, Math.min(limit, grid.scrollLeft + delta));
-        if (target === grid.scrollLeft) return;
-        event.preventDefault();
-        grid.scrollLeft = target;
-      }, { passive: false });
-    });
-  }
-
   if (dockMenuBtn && dockSheet) {
     function setSheet(open) {
       dockSheet.hidden = !open;
@@ -90,11 +75,6 @@
     dockMenuBtn.addEventListener("click", function (e) {
       e.stopPropagation();
       setSheet(!dockSheet.classList.contains("is-open"));
-    });
-    var closeSheet = dockSheet.querySelector("[data-sheet-close]");
-    if (closeSheet) closeSheet.addEventListener("click", function () {
-      setSheet(false);
-      dockMenuBtn.focus();
     });
     dockSheet.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
