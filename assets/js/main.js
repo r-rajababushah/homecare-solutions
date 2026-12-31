@@ -23,6 +23,74 @@
   };
   window.HOMECARE_CONFIG = CONFIG;
 
+  // Apple-style "Services" floating glass sheet (Navigation + Language + Auto/Light/Dark Theme)
+  var dockMenuBtn = document.querySelector("[data-dock-menu]");
+  var dockSheet = document.querySelector("[data-dock-sheet]");
+  var themeSegBtns = Array.prototype.slice.call(document.querySelectorAll("[data-theme-opt]"));
+
+  function syncThemeSeg() {
+    var mode = document.documentElement.getAttribute("data-theme-mode") || "auto";
+    themeSegBtns.forEach(function (btn) {
+      var active = btn.getAttribute("data-theme-opt") === mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+  if (themeSegBtns.length > 0) {
+    syncThemeSeg();
+    themeSegBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-theme-opt") || "auto";
+        try {
+          if (next === "auto") localStorage.removeItem("hc_theme");
+          else localStorage.setItem("hc_theme", next);
+        } catch (_err) {}
+        if (typeof window.__hcApplyTheme === "function") {
+          window.__hcApplyTheme();
+        } else {
+          var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+          var dark = next === "dark" || (next === "auto" && !!(mq && mq.matches));
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme-mode", next);
+        }
+        syncThemeSeg();
+      });
+    });
+  }
+
+  if (dockMenuBtn && dockSheet) {
+    function setSheet(open) {
+      dockSheet.classList.toggle("is-open", open);
+      dockSheet.setAttribute("aria-hidden", String(!open));
+      dockMenuBtn.setAttribute("aria-expanded", String(open));
+      dockMenuBtn.classList.toggle("is-open", open);
+      if (open) syncThemeSeg();
+    }
+    dockMenuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setSheet(!dockSheet.classList.contains("is-open"));
+    });
+    dockSheet.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        setSheet(false);
+      });
+    });
+    document.addEventListener("click", function (e) {
+      if (
+        dockSheet.classList.contains("is-open") &&
+        !dockSheet.contains(e.target) &&
+        !dockMenuBtn.contains(e.target)
+      ) {
+        setSheet(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && dockSheet.classList.contains("is-open")) {
+        setSheet(false);
+      }
+    });
+  }
+
   // Bilingual FAQ accordions
   document.querySelectorAll(".faq-question").forEach(function (btn) {
     btn.addEventListener("click", function () {

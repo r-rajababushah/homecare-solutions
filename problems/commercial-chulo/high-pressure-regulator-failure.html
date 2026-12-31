@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f8fafc">
-  <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function apply(d){document.documentElement.setAttribute("data-theme",d?"dark":"light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0f172a":"#f8fafc");}apply(!!(mq&&mq.matches));if(mq){if(mq.addEventListener)mq.addEventListener("change",function(e){apply(e.matches);});else if(mq.addListener)mq.addListener(function(e){apply(e.matches);});}})();</script>
+  <script>(function(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function saved(){try{var v=localStorage.getItem("hc_theme");return v==="dark"||v==="light"?v:"auto";}catch(e){return"auto";}}function apply(){var mode=saved();var d=mode==="dark"||(mode==="auto"&&!!(mq&&mq.matches));document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",mode);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0f172a":"#f8fafc");}window.__hcApplyTheme=apply;apply();if(mq){var onCh=function(){if(saved()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",onCh);else if(mq.addListener)mq.addListener(onCh);}})();</script>
   <title>High-Pressure Regulator Failure Repair in Kathmandu | HomeCare Solutions</title>
   <meta name="description" content="Need High-Pressure Regulator Failure (High pressure regulator bigreko) repair? See common causes, safe checks, and call +977-9705599988 for same-day service across Kathmandu Valley.">
   <meta name="keywords" content="high-pressure regulator failure, high pressure regulator bigreko, commercial chulo repair kathmandu, homecare solutions nepal">
@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Roboto:wght@400;500;700;800&display=swap">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=c8a052b2">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=f5a42f37">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -567,11 +567,34 @@
   </footer>
 
   <button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top>↑</button>
-  <nav class="floating-dock" aria-label="Quick navigation">
-    <a class="dock-item is-active" href="../../index.html#services" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
-      <span>Services</span>
+  <div class="dock-sheet" id="dock-services-sheet" data-dock-sheet aria-hidden="true" aria-label="Services and settings">
+    <a class="dock-sheet-link" href="../../index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9.5 9-7 9 7V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
     </a>
+    <a class="dock-sheet-link is-active" href="../../index.html#services">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+      <span>All Services</span>
+    </a>
+    <a class="dock-sheet-link" href="../../index.html#areas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+      <span>Service Areas</span>
+    </a>
+    <div class="dock-sheet-sep" role="separator"></div>
+    <a class="dock-sheet-link" href="../../ne/commercial-hotel-chulo-marmat.html" hreflang="ne" lang="ne">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <span>नेपाली भाषा</span>
+    </a>
+    <div class="dock-theme-row">
+      <span class="dock-theme-label">Appearance</span>
+      <div class="dock-segmented" role="group" aria-label="Appearance">
+        <button class="dock-seg-btn is-active" type="button" data-theme-opt="auto" aria-pressed="true">Auto</button>
+        <button class="dock-seg-btn" type="button" data-theme-opt="light" aria-pressed="false">Light</button>
+        <button class="dock-seg-btn" type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+  <nav class="floating-dock" aria-label="Quick navigation">
     <a class="dock-item dock-item-call" href="tel:+9779705599988">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
       <span>Call</span>
@@ -580,9 +603,13 @@
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24m4.52 10.35c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.42c.08-.17.04-.31-.02-.44s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29"/></svg>
       <span>WhatsApp</span>
     </a>
+    <button class="dock-item" type="button" data-dock-menu aria-expanded="false" aria-controls="dock-services-sheet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+      <span>Services</span>
+    </button>
   </nav>
   <script src="../../assets/js/config.js?v=c352a400" defer></script>
-  <script src="../../assets/js/main.js?v=70fd6eca" defer></script>
+  <script src="../../assets/js/main.js?v=08ad9df9" defer></script>
 </body>
 
 </html>
