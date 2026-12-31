@@ -1295,12 +1295,6 @@ body:not(.home-page) .site-header .nav-desktop { display: none; }
 .dock-item:has(.dock-profile-icon) { font-size:9px; }
 
 .profile-ready .home-page main > .section, .profile-ready .home-page .site-footer { display:none; }
-@media (min-width:769px) {
-  .service-strip { width:100%; margin-inline:0; padding-inline:8px; scroll-padding-inline:8px; }
-}
-
-@media (min-width:769px) { .service-card { scroll-snap-align:start; } }
-
 /* Service and area browser */
 .service-sheet[hidden] { display: none !important; }
 .service-sheet {
@@ -1619,4 +1613,69 @@ html[data-theme="dark"] {
   --google-red: #f28b82;
   --google-yellow: #fdd663;
   --google-green: #81c995;
+}
+
+/* The first desktop card starts at the edge. Subsequent cards can center. */
+.home-page .service-strip.has-pointer-drag { touch-action: pan-y; user-select: none; }
+.home-page .service-strip.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+.home-page .service-strip img { -webkit-user-drag: none; }
+@media (min-width: 769px) and (min-height: 501px) {
+  .home-page .site-header .container,
+  .home-page .home-hero-section > .container { max-width: none; }
+  .home-page .home-hero-section > .container { max-height: none; }
+  .home-page .service-strip {
+    --card-width: max(36vw, clamp(340px, 42vw, 760px));
+    --strip-edge: max(clamp(16px, 2.2vw, 36px), env(safe-area-inset-left));
+    --start-aligned: 1;
+    flex: 0 0 100vw;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline-start: var(--strip-edge);
+    padding-inline-end: calc((100vw - var(--card-width)) / 2);
+    scroll-padding-inline: 0;
+  }
+  .home-page .service-strip > .service-card:first-child {
+    scroll-snap-align: start;
+    scroll-margin-inline-start: var(--strip-edge);
+  }
+}
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  .home-page .service-strip { cursor: grab; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-page .service-strip {
+    --card-width: min(38vw, 500px);
+    padding-inline: calc((100% - var(--card-width)) / 2);
+  }
+}
+
+/* The badge follows the selected card while its labels retain their colors. */
+.home-heading[data-active-accent="blue"] { --kicker-ink: var(--brand-link); --kicker-bg: var(--badge-bg); --kicker-line: var(--accent-line); }
+.home-heading[data-active-accent="red"] { --kicker-ink: var(--danger); --kicker-bg: var(--danger-bg); --kicker-line: var(--danger-line); }
+.home-heading[data-active-accent="yellow"] { --kicker-ink: var(--warn-text); --kicker-bg: var(--warn-bg); --kicker-line: var(--warn-line); }
+.home-heading[data-active-accent="green"] { --kicker-ink: var(--success); --kicker-bg: var(--success-bg); --kicker-line: var(--success-line); }
+.home-heading .kicker {
+  gap: 0.3em;
+  padding-inline: 9px;
+  background: var(--kicker-bg, var(--badge-bg));
+  border: 1px solid var(--kicker-line, var(--accent-line));
+}
+.home-heading .kicker svg { color: var(--kicker-ink, var(--brand-link)); }
+.kicker-blue, .phone-blue { color: var(--brand-link); }
+.kicker-red, .phone-red { color: var(--danger); }
+.kicker-yellow, .phone-yellow { color: var(--warn-text); }
+.kicker-green, .phone-green { color: var(--success); }
+.kicker-separator { color: var(--muted); }
+.intro-phone { font-variant-numeric: tabular-nums; }
+
+/* Reuse the four colors in the home and call icons. */
+.dock-stop-blue { stop-color: var(--brand-link); }
+.dock-stop-red { stop-color: var(--danger); }
+.dock-stop-yellow { stop-color: var(--warn-text); }
+.dock-stop-green { stop-color: var(--success); }
+.dock-item-home svg { stroke: url(#dock-palette-gradient); }
+.dock-item-call svg { fill: url(#dock-palette-gradient); }
+@media (forced-colors: active) {
+  .dock-item-home svg { stroke: currentColor; }
+  .dock-item-call svg { fill: currentColor; }
 }
