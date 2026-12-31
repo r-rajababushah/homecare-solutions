@@ -4,9 +4,10 @@
    Minimal palette • Fast, simple transitions • Mobile-first Call & WhatsApp
    ========================================================================== */
 
-/* Neutral surfaces with Google-inspired green, red and yellow accents. */
+/* Neutral surfaces with Google-inspired blue, red, yellow and green accents. */
 :root {
   color-scheme: light;
+  --google-blue: #1a73e8;
   --google-red: #ea4335;
   --google-yellow: #fbbc04;
   --google-green: #34a853;
@@ -18,11 +19,11 @@
   --muted: #5f5f5f;
   --line: #dadada;
   --line-soft: #e8e8e8;
-  --brand-primary: #137333;
-  --brand-primary-hover: #0d652d;
-  --brand-link: #137333;
-  --badge-bg: #e6f4ea;
-  --accent-line: #a8dab5;
+  --brand-primary: #0b57d0;
+  --brand-primary-hover: #0842a0;
+  --brand-link: #0b57d0;
+  --badge-bg: #e8f0fe;
+  --accent-line: #aecbfa;
   --success: #188038;
   --success-hover: #137333;
   --success-bg: #e6f4ea;
@@ -36,9 +37,9 @@
   --warn-ink: #6f4500;
   --warn-bg: #fef7e0;
   --warn-line: #f6d77a;
-  --info-ink: #137333;
+  --info-ink: #174ea6;
   --header-bg: rgba(247, 247, 247, 0.96);
-  --spotlight: rgba(24, 128, 56, 0.05);
+  --spotlight: rgba(26, 115, 232, 0.05);
   --fade-paper-0: rgba(247, 247, 247, 0);
   --footer-bg: #f0f0f0;
   --dock-bg: rgba(255, 255, 255, 0.97);
@@ -69,11 +70,11 @@ html[data-theme="dark"] {
   --muted: #bdbdbd;
   --line: #5f5f5f;
   --line-soft: #3c3c3c;
-  --brand-primary: #137333;
-  --brand-primary-hover: #0d652d;
-  --brand-link: #81c995;
-  --badge-bg: #1e3527;
-  --accent-line: #3c6949;
+  --brand-primary: #0b57d0;
+  --brand-primary-hover: #0842a0;
+  --brand-link: #8ab4f8;
+  --badge-bg: #263a58;
+  --accent-line: #426391;
   --success: #81c995;
   --success-hover: #a8dab5;
   --success-bg: #1e3527;
@@ -87,9 +88,9 @@ html[data-theme="dark"] {
   --warn-ink: #ffe29a;
   --warn-bg: #3c321b;
   --warn-line: #715a26;
-  --info-ink: #a8dab5;
+  --info-ink: #aecbfa;
   --header-bg: rgba(33, 33, 33, 0.96);
-  --spotlight: rgba(129, 201, 149, 0.06);
+  --spotlight: rgba(138, 180, 248, 0.06);
   --fade-paper-0: rgba(33, 33, 33, 0);
   --footer-bg: #292929;
   --dock-bg: rgba(48, 48, 48, 0.97);
@@ -1529,7 +1530,7 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   }
 }
 
-/* Green, red and yellow accents connect the brand mark and selected card. */
+/* Four-color brand details and rotating accents for collections. */
 .brand-mark { position: relative; }
 .brand-mark::after,
 .home-page .service-card.is-active::after {
@@ -1539,15 +1540,82 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(to right, var(--google-green) 0 40%, var(--google-red) 40% 70%, var(--google-yellow) 70% 100%);
+  background: linear-gradient(to right, var(--google-blue) 0 25%, var(--google-red) 25% 50%, var(--google-yellow) 50% 75%, var(--google-green) 75% 100%);
   pointer-events: none;
 }
 .home-page .service-card.is-active { position: relative; }
 .floating-dock [data-dock-menu] svg rect:nth-child(1) { stroke: var(--brand-link); }
 .floating-dock [data-dock-menu] svg rect:nth-child(2) { stroke: var(--danger); }
 .floating-dock [data-dock-menu] svg rect:nth-child(3) { stroke: var(--warn-text); }
-.floating-dock [data-dock-menu] svg rect:nth-child(4) { stroke: var(--brand-link); }
+.floating-dock [data-dock-menu] svg rect:nth-child(4) { stroke: var(--success); }
+
+/* Tint cards and issue links lightly while keeping page surfaces neutral. */
+:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
+       .problem-pills > .problem-pill, .district-grid > .district-card,
+       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
+       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 1) {
+  --tile-ink: var(--brand-link);
+  --tile-bg: var(--badge-bg);
+  --tile-line: var(--accent-line);
+  --tile-solid: var(--google-blue);
+}
+:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
+       .problem-pills > .problem-pill, .district-grid > .district-card,
+       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
+       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 2) {
+  --tile-ink: var(--danger);
+  --tile-bg: var(--danger-bg);
+  --tile-line: var(--danger-line);
+  --tile-solid: var(--google-red);
+}
+:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
+       .problem-pills > .problem-pill, .district-grid > .district-card,
+       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
+       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 3) {
+  --tile-ink: var(--warn-text);
+  --tile-bg: var(--warn-bg);
+  --tile-line: var(--warn-line);
+  --tile-solid: var(--google-yellow);
+}
+:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
+       .problem-pills > .problem-pill, .district-grid > .district-card,
+       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
+       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 4) {
+  --tile-ink: var(--success);
+  --tile-bg: var(--success-bg);
+  --tile-line: var(--success-line);
+  --tile-solid: var(--google-green);
+}
+.service-strip > .service-card.is-active {
+  border-color: var(--tile-ink);
+  box-shadow: 0 0 0 3px var(--tile-line), var(--shadow-md);
+}
+.service-strip .service-card-name { color: var(--tile-ink); }
+.service-sheet .profile-grid > a,
+.problem-pills > .problem-pill {
+  background: var(--tile-bg);
+  border-color: var(--tile-line);
+  color: var(--tile-ink);
+}
+.service-sheet .profile-grid > a:hover,
+.service-sheet .profile-grid > a:focus-visible,
+.problem-pills > .problem-pill:hover,
+.problem-pills > .problem-pill:focus-visible {
+  background: var(--tile-bg);
+  border-color: var(--tile-ink);
+  color: var(--tile-ink);
+}
+.district-grid > .district-card,
+.brand-group-grid > .brand-card,
+.grid-2 > .card, .grid-3 > .card, .grid-4 > .card {
+  border-top: 3px solid var(--tile-solid);
+}
+.article-main > .content-box h2 {
+  color: var(--tile-ink);
+  border-bottom-color: var(--tile-line);
+}
 html[data-theme="dark"] {
+  --google-blue: #8ab4f8;
   --google-red: #f28b82;
   --google-yellow: #fdd663;
   --google-green: #81c995;

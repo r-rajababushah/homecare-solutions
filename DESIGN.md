@@ -5,11 +5,13 @@ page text and extracted branding. Its screenshot was unavailable for local
 inspection. The local stylesheet and page markup define the implementation.
 
 - Light surfaces use neutral `#f7f7f7`, `#f0f0f0` and white, with text
-  `#212121`, borders `#dadada` and green actions `#137333`.
+  `#212121`, borders `#dadada` and blue actions `#0b57d0`.
 - Dark surfaces use `#212121` and `#303030`, with text `#e8e8e8` and links
-  `#81c995`. Green marks actions, red indicates errors, and yellow marks warnings.
-- Green, red and yellow accents appear on the brand mark, selected home card
-  and Services icon. Roboto and Noto Sans Devanagari support English and Nepali.
+  `#8ab4f8`. Both themes retain neutral page backgrounds.
+- Google blue, red, yellow and green appear in the brand mark, selected home
+  card and Services icon. Collections and issue links cycle through subtle
+  tints with readable text colors. Red and yellow also mark errors and warnings.
+  Green identifies WhatsApp. Roboto and Noto Sans Devanagari support both languages.
 - The home showcase fits the viewport above the dock. The service strip updates
   the heading, issue links, guide link and WhatsApp message together.
 - Services and Areas use equal-height text cards in horizontally scrolling lists.
