@@ -26,14 +26,6 @@ def public_path(path):
     return "/pages/" + path.removesuffix(".html")
 
 
-def file_path(path):
-    """A link to an actual file also works on ordinary static file servers."""
-    public = public_path(path)
-    if public == "/":
-        return public
-    return public + "index.html" if public.endswith("/") else public + ".html"
-
-
 def flatten():
     routes = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     for path in ROOT.rglob("*.html"):
@@ -63,11 +55,11 @@ def flatten():
             resolved = posixpath.join(resolved, "index.html") if resolved else "index.html"
         dest = routes.get(resolved, resolved)
         if dest.endswith(".html"):
-            result = file_path(dest)
+            result = public_path(dest)
         elif (ROOT / "pages" / (dest + ".html")).is_file():
-            result = file_path(dest + ".html")
+            result = public_path(dest + ".html")
         elif dest == "ne" or dest == "ne/index":
-            result = file_path("ne/index.html")
+            result = public_path("ne/index.html")
         else:
             result = "/" + dest
         return result + ("?" + parts.query if parts.query else "") + ("#" + parts.fragment if parts.fragment else "")

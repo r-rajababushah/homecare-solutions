@@ -181,7 +181,6 @@
   if (strip && panel) {
     var cards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
     var heading = document.querySelector("[data-hero-title]");
-    var guide = panel.querySelector("[data-selected-guide]");
     var issues = panel.querySelector("[data-selected-problems]");
     var dockWa = document.querySelector("[data-dock-wa]");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -205,15 +204,11 @@
       var card = cards[index];
       cards.forEach(function (item, i) {
         item.classList.toggle("is-active", i === index);
-        item.querySelector("button").setAttribute("aria-pressed", String(i === index));
       });
       if (heading) {
-        heading.textContent = card.getAttribute("data-h1") || card.getAttribute("data-name");
-        var headingGroup = heading.closest(".home-heading");
-        if (headingGroup) headingGroup.setAttribute("data-active-accent", ["blue", "red", "yellow", "green"][index % 4]);
+        heading.textContent = card.getAttribute("data-service-title") || card.getAttribute("data-name");
         fitHeading();
       }
-      if (guide) guide.href = card.getAttribute("data-guide");
       if (dockWa) {
         var name = card.getAttribute("data-name");
         var message = IS_NE ? "नमस्ते, मलाई " + name + " को लागि मद्दत चाहियो।" : "Hi, I need help with " + name + ".";
@@ -359,14 +354,13 @@
     }
 
     cards.forEach(function (card, index) {
-      var button = card.querySelector("button");
+      var link = card.querySelector(".service-card-trigger");
       card.addEventListener("pointerenter", function (event) {
         if (event.pointerType !== "mouse" || drag || requested !== null) return;
         mousePoint = { x: event.clientX, y: event.clientY };
         select(index);
       });
-      button.addEventListener("focus", function () { select(index); });
-      button.addEventListener("click", function () { showCard(index); });
+      link.addEventListener("focus", function () { select(index); });
     });
     document.addEventListener("keydown", function (event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -377,7 +371,7 @@
       event.preventDefault();
       var index = Math.max(0, Math.min(cards.length - 1, selected + (event.key === "ArrowRight" ? 1 : -1)));
       showCard(index);
-      if (target instanceof Element && strip.contains(target)) cards[index].querySelector("button").focus({ preventScroll: true });
+      if (target instanceof Element && strip.contains(target)) cards[index].querySelector(".service-card-trigger").focus({ preventScroll: true });
     });
     window.addEventListener("resize", function () {
       measureCards();

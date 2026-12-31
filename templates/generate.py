@@ -9,8 +9,8 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-from flatten_routes import flatten, public_path, file_path
-from datetime import date
+from flatten_routes import flatten, public_path
+from build_sitemap import write_sitemap
 from pathlib import Path
 from urllib.parse import quote
 
@@ -30,7 +30,6 @@ WHATSAPP_NUMBER = SITE_CONFIG["whatsappNumber"]
 BUSINESS_EMAIL = SITE_CONFIG["email"]
 BUSINESS_HOURS = SITE_CONFIG["hours"]
 BUSINESS_SAME_AS = [SITE_CONFIG["facebook"], SITE_CONFIG["instagram"]]
-TODAY = date.today().isoformat()
 FAVICON_VER = hashlib.sha256((BASE_DIR / "favicon.svg").read_bytes()).hexdigest()[:8]
 ICO_VER = hashlib.sha256((BASE_DIR / "favicon.ico").read_bytes()).hexdigest()[:8]
 
@@ -186,12 +185,6 @@ CATEGORIES = {
 
 AREAS = [(a["name"], a["file"]) for a in SITE_CONFIG["areas"]]
 
-GEO_MIDPOINT = {"@type": "GeoCoordinates", "latitude": 27.7011, "longitude": 85.3440}
-SERVICE_AREA_CIRCLE = {
-    "@type": "GeoCircle",
-    "geoMidpoint": GEO_MIDPOINT,
-    "geoRadius": 15000,
-}
 VALLEY_NEIGHBORHOODS = [
     "Kathmandu", "Lalitpur", "Patan", "Bhaktapur", "Kirtipur", "Thankot", "Satungal", "Naikap", "Chandragiri",
     "Swayambhu", "Tahachal", "Sitapaila", "Kalimati", "Kalanki", "Balaju", "Samakhusi", "Gongabu", "Banasthali",
@@ -357,7 +350,7 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
     ]
     graph = [
         {
-            "@type": "HomeAndConstructionBusiness",
+            "@type": "LocalBusiness",
             "@id": f"{SITE_URL}/#business",
             "name": BUSINESS_NAME,
             "telephone": SITE_CONFIG["phoneHref"].split(":", 1)[1],
@@ -370,8 +363,6 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
                 "addressCountry": "NP",
             },
             "sameAs": BUSINESS_SAME_AS,
-            "geo": GEO_MIDPOINT,
-            "serviceArea": SERVICE_AREA_CIRCLE,
             "areaServed": VALLEY_NEIGHBORHOODS,
             "serviceType": [
                 "Cooking Range Repair and Service",
@@ -410,7 +401,6 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
             "description": item["meta_description"],
             "mainEntityOfPage": canonical,
             "publisher": {"@id": f"{SITE_URL}/#business"},
-            "dateModified": TODAY,
             **({"image": og_image_url} if og_image_url else {}),
         },
         {
@@ -749,7 +739,7 @@ def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | 
     ]
     graph = [
         {
-            "@type": "HomeAndConstructionBusiness",
+            "@type": "LocalBusiness",
             "@id": f"{SITE_URL}/#business",
             "name": BUSINESS_NAME,
             "telephone": SITE_CONFIG["phoneHref"].split(":", 1)[1],
@@ -762,8 +752,6 @@ def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | 
                 "addressCountry": "NP",
             },
             "sameAs": BUSINESS_SAME_AS,
-            "geo": GEO_MIDPOINT,
-            "serviceArea": SERVICE_AREA_CIRCLE,
             "areaServed": VALLEY_NEIGHBORHOODS,
             "openingHours": "Mo-Su 07:00-20:00",
         },
@@ -782,7 +770,6 @@ def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | 
             "description": item["meta_description"],
             "mainEntityOfPage": canonical,
             "publisher": {"@id": f"{SITE_URL}/#business"},
-            "dateModified": TODAY,
             **({"image": og_image_url} if og_image_url else {}),
         },
         {
@@ -945,7 +932,7 @@ def generate_config_js() -> None:
         "facebook": SITE_CONFIG["facebook"],
         "instagram": SITE_CONFIG["instagram"],
         "services": [
-            {**service, "page": file_path(Path(service["page"]).name)}
+            {**service, "page": public_path(Path(service["page"]).name)}
             for service in SITE_CONFIG["services"]
         ],
     }
@@ -971,34 +958,6 @@ def generate_robots_txt() -> None:
     print("Generated robots.txt.")
 
 
-def generate_sitemap() -> int:
-    html_files = sorted(
-        p.relative_to(BASE_DIR).as_posix()
-        for p in BASE_DIR.rglob("*.html")
-        if "templates" not in p.parts and p.name != "404.html"
-    )
-    entries = []
-    for rel in html_files:
-        loc = SITE_URL + public_path(rel)
-        priority, changefreq = ("1.0", "weekly") if rel == "index.html" else ("0.7", "monthly")
-        entries.append(
-            "  <url>\n"
-            f"    <loc>{esc(loc)}</loc>\n"
-            f"    <lastmod>{TODAY}</lastmod>\n"
-            f"    <changefreq>{changefreq}</changefreq>\n"
-            f"    <priority>{priority}</priority>\n"
-            "  </url>"
-        )
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(entries)
-        + "\n</urlset>\n"
-    )
-    (BASE_DIR / "sitemap.xml").write_text(xml, encoding="utf-8")
-    print(f"Generated sitemap.xml with {len(html_files)} URLs.")
-    return len(html_files)
-
 
 if __name__ == "__main__":
     generate_config_js()
@@ -1006,4 +965,4 @@ if __name__ == "__main__":
     generate_problems_ne()
     generate_robots_txt()
     flatten()
-    generate_sitemap()
+    write_sitemap()

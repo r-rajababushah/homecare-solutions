@@ -1,16 +1,103 @@
 /* ==========================================================================
    HomeCare Solutions Nepal — https://homecaresolutions.store
-   Google-inspired Material color system
-   Minimal palette • Fast, simple transitions • Mobile-first Call & WhatsApp
+   Neutral surfaces, graphite text and restrained teal accents
+   Responsive layouts with light and dark appearances
    ========================================================================== */
 
-/* Neutral surfaces with Google-inspired blue, red, yellow and green accents. */
+/* Shared color and typography tokens. */
 :root {
   color-scheme: light;
-  --google-blue: #1a73e8;
-  --google-red: #ea4335;
-  --google-yellow: #fbbc04;
-  --google-green: #34a853;
+  --paper: #f5f5f7;
+  --cloud: #ededf0;
+  --white: #ffffff;
+  --ink: #1d1d1f;
+  --ink-secondary: #363639;
+  --muted: #626267;
+  --line: #d2d2d7;
+  --line-soft: #e3e3e8;
+  --brand-primary: #00685e;
+  --brand-primary-hover: #00534b;
+  --brand-link: #00685e;
+  --badge-bg: #e5f2ef;
+  --accent-line: #b3d8d1;
+  --success: #187443;
+  --success-hover: #105c34;
+  --success-bg: #e8f4ec;
+  --success-bg-strong: #d4eadc;
+  --success-line: #b4d9c2;
+  --danger: #b3261e;
+  --danger-ink: #902019;
+  --danger-bg: #fcebe9;
+  --danger-line: #eab9b4;
+  --warn-text: #805500;
+  --warn-ink: #684400;
+  --warn-bg: #fff3d9;
+  --warn-line: #e8d29f;
+  --info-ink: #00685e;
+  --header-bg: rgba(245, 245, 247, 0.94);
+  --spotlight: rgba(0, 104, 94, 0.045);
+  --fade-paper-0: rgba(245, 245, 247, 0);
+  --footer-bg: #ededf0;
+  --dock-bg: rgba(255, 255, 255, 0.96);
+  --dock-line: #d2d2d7;
+  --dock-bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  --dock-height: 62px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  --font-deva: "Noto Sans Devanagari", "Nirmala UI", Mangal, -apple-system, BlinkMacSystemFont, sans-serif;
+  --container: 1280px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(33, 33, 33, 0.08);
+  --shadow-md: 0 3px 10px rgba(33, 33, 33, 0.10);
+  --shadow-lg: 0 8px 24px rgba(33, 33, 33, 0.14);
+  --ease: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1c1c1e;
+  --cloud: #252527;
+  --white: #2c2c2e;
+  --ink: #f5f5f7;
+  --ink-secondary: #dedee2;
+  --muted: #b4b4bb;
+  --line: #515156;
+  --line-soft: #38383b;
+  --brand-primary: #00776a;
+  --brand-primary-hover: #00665b;
+  --brand-link: #83d8c8;
+  --badge-bg: #203c37;
+  --accent-line: #37665d;
+  --success: #83d7a2;
+  --success-hover: #a4e6b9;
+  --success-bg: #20392a;
+  --success-bg-strong: #294735;
+  --success-line: #3f684c;
+  --danger: #ff958c;
+  --danger-ink: #ffb4ad;
+  --danger-bg: #452826;
+  --danger-line: #77403b;
+  --warn-text: #f4ca72;
+  --warn-ink: #ffdb91;
+  --warn-bg: #3e321d;
+  --warn-line: #705a30;
+  --info-ink: #83d8c8;
+  --header-bg: rgba(28, 28, 30, 0.94);
+  --spotlight: rgba(131, 216, 200, 0.06);
+  --fade-paper-0: rgba(28, 28, 30, 0);
+  --footer-bg: #252527;
+  --dock-bg: rgba(44, 44, 46, 0.97);
+  --dock-line: #515156;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 3px 10px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Floating Services window palette. */
+.service-sheet {
   --paper: #f7f7f7;
   --cloud: #f0f0f0;
   --white: #ffffff;
@@ -38,30 +125,8 @@
   --warn-bg: #fef7e0;
   --warn-line: #f6d77a;
   --info-ink: #174ea6;
-  --header-bg: rgba(247, 247, 247, 0.96);
-  --spotlight: rgba(26, 115, 232, 0.05);
-  --fade-paper-0: rgba(247, 247, 247, 0);
-  --footer-bg: #f0f0f0;
-  --dock-bg: rgba(255, 255, 255, 0.97);
-  --dock-line: #dadada;
-  --dock-bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
-  --dock-height: 62px;
-  --font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Devanagari", sans-serif;
-  --font-deva: "Noto Sans Devanagari", "Roboto", -apple-system, BlinkMacSystemFont, "Mangal", sans-serif;
-  --container: 1280px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 26px;
-  --radius-pill: 999px;
-  --shadow-sm: 0 1px 3px rgba(33, 33, 33, 0.08);
-  --shadow-md: 0 3px 10px rgba(33, 33, 33, 0.10);
-  --shadow-lg: 0 8px 24px rgba(33, 33, 33, 0.14);
-  --ease: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-html[data-theme="dark"] {
-  color-scheme: dark;
+html[data-theme="dark"] .service-sheet {
   --paper: #212121;
   --cloud: #292929;
   --white: #303030;
@@ -89,15 +154,6 @@ html[data-theme="dark"] {
   --warn-bg: #3c321b;
   --warn-line: #715a26;
   --info-ink: #aecbfa;
-  --header-bg: rgba(33, 33, 33, 0.96);
-  --spotlight: rgba(138, 180, 248, 0.06);
-  --fade-paper-0: rgba(33, 33, 33, 0);
-  --footer-bg: #292929;
-  --dock-bg: rgba(48, 48, 48, 0.97);
-  --dock-line: #5f5f5f;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 3px 10px rgba(0, 0, 0, 0.32);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -342,12 +398,12 @@ html[data-theme="dark"] .btn-whatsapp-solid:hover { background: #137333; }
   color: var(--ink);
   flex-shrink: 0;
 }
-.home-heading h1 {
+.home-heading h2 {
   margin: 0 0 8px;
   font-size: clamp(2rem, 4.6vw, 3.6rem);
   font-weight: 800; line-height: 1.05; color: var(--ink);
 }
-.home-heading h1[data-hero-title] {
+.home-heading h2[data-hero-title] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -425,7 +481,7 @@ html[data-theme="dark"] .btn-whatsapp-solid:hover { background: #137333; }
   font-size: clamp(9px, 2.5vw, 12px);
 }
 .home-heading .kicker svg { color: var(--brand-primary); flex-shrink: 0; }
-.home-heading h1[data-hero-title] { white-space: nowrap; overflow: visible; text-overflow: clip; }
+.home-heading h2[data-hero-title] { white-space: nowrap; overflow: visible; text-overflow: clip; }
 .contact-panel {
   display: flex;
   flex-direction: column;
@@ -443,7 +499,6 @@ html[data-theme="dark"] .btn-whatsapp-solid:hover { background: #137333; }
   flex-wrap: wrap;
 }
 .service-details-heading h2 { margin: 0; color: var(--ink); font-size: 1.2rem; }
-.service-details-link { color: var(--brand-link); font-weight: 700; }
 .problem-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .problem-pill {
   display: inline-flex;
@@ -928,7 +983,7 @@ a.brand-chip:hover {
   .home-hero-section { padding: max(16px, calc(env(safe-area-inset-top) + 10px)) 0 24px; }
   .home-heading { margin-bottom: 8px; text-align: left; }
   .home-heading .kicker { margin: 0 0 8px; padding: 5px 9px; }
-  .home-heading h1[data-hero-title] { font-size: clamp(1.38rem, 6.4vw, 2.2rem); margin: 0; }
+  .home-heading h2[data-hero-title] { font-size: clamp(1.38rem, 6.4vw, 2.2rem); margin: 0; }
   .service-strip { gap: 12px; }
   .contact-panel { margin-top: 4px; padding: 14px 16px; }
   .area-search, .form-control { font-size: 16px; }
@@ -968,7 +1023,7 @@ a.brand-chip:hover {
   .lang-toggle { height: 32px; padding: 0 8px; font-size: 0.74rem; }
   .lang-toggle .lang-full { display: none; }
   .lang-toggle .lang-short { display: inline; }
-  .home-heading h1 { font-size: 1.72rem; }
+  .home-heading h2 { font-size: 1.72rem; }
   .contact-panel { padding: 18px 16px; }
   .district-card, .brand-card { padding: 16px 14px; }
 }
@@ -1240,7 +1295,7 @@ html[data-theme="dark"] .dock-seg-btn.is-active {
   margin-inline: calc(50% - 50vw);
   padding-inline: calc((100vw - var(--card-width)) / 2);
 }
-.home-heading h1[data-hero-title] { text-align: center; }
+.home-heading h2[data-hero-title] { text-align: center; }
 body:not(.home-page) .breadcrumb { display: none; }
 body:not(.home-page) .site-header .nav-desktop { display: none; }
 @media screen {
@@ -1288,17 +1343,6 @@ body:not(.home-page) .site-header .nav-desktop { display: none; }
   gap: 12px;
   background: var(--white);
   border: 1px solid var(--line);
-}
-.service-sheet-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.service-sheet-header strong { font-size: 1.2rem; }
-.service-sheet-header button {
-  border: 0; border-radius: 50%; width: 36px; height: 36px;
-  background: var(--cloud); color: var(--ink); font-size: 1.5rem; cursor: pointer;
 }
 .service-sheet .profile-panel { padding: 0; min-width: 0; }
 .service-sheet .profile-grid {
@@ -1403,7 +1447,7 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   text-align: center;
 }
 .home-page .home-heading .kicker { margin: 0 auto 6px; }
-.home-page .home-heading h1 { margin: 0; }
+.home-page .home-heading h2 { margin: 0; }
 .home-page .service-strip-wrap {
   display: flex;
   flex: 1 1 0;
@@ -1468,7 +1512,7 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   .home-page .home-hero-section { padding-block: 5px; }
   .home-page .home-hero-section > .container { gap: 5px; }
   .home-page .home-heading .kicker { margin-bottom: 3px; }
-  .home-page .home-heading h1[data-hero-title] { font-size: clamp(1.2rem, 4.5vw, 2rem); }
+  .home-page .home-heading h2[data-hero-title] { font-size: clamp(1.2rem, 4.5vw, 2rem); }
   .home-page .contact-panel { gap: 4px; padding: 8px 12px; }
   .home-page .service-details-heading h2 { font-size: 1rem; }
   .home-page .problem-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -1506,96 +1550,44 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   }
 }
 
-/* Four-color brand details and rotating accents for collections. */
-.brand-mark { position: relative; }
-.brand-mark::after,
-.home-page .service-card.is-active::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(to right, var(--google-blue) 0 25%, var(--google-red) 25% 50%, var(--google-yellow) 50% 75%, var(--google-green) 75% 100%);
-  pointer-events: none;
+/* Service links retain their existing colors inside the floating window. */
+.service-sheet .profile-grid > a:nth-child(4n + 1) {
+  --tile-ink: var(--brand-link); --tile-bg: var(--badge-bg); --tile-line: var(--accent-line);
 }
-.home-page .service-card.is-active { position: relative; }
-.floating-dock [data-dock-menu] svg rect:nth-child(1) { stroke: var(--brand-link); }
-.floating-dock [data-dock-menu] svg rect:nth-child(2) { stroke: var(--danger); }
-.floating-dock [data-dock-menu] svg rect:nth-child(3) { stroke: var(--warn-text); }
-.floating-dock [data-dock-menu] svg rect:nth-child(4) { stroke: var(--success); }
-
-/* Tint cards and issue links lightly while keeping page surfaces neutral. */
-:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
-       .problem-pills > .problem-pill, .district-grid > .district-card,
-       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
-       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 1) {
-  --tile-ink: var(--brand-link);
-  --tile-bg: var(--badge-bg);
-  --tile-line: var(--accent-line);
-  --tile-solid: var(--google-blue);
+.service-sheet .profile-grid > a:nth-child(4n + 2) {
+  --tile-ink: var(--danger); --tile-bg: var(--danger-bg); --tile-line: var(--danger-line);
 }
-:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
-       .problem-pills > .problem-pill, .district-grid > .district-card,
-       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
-       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 2) {
-  --tile-ink: var(--danger);
-  --tile-bg: var(--danger-bg);
-  --tile-line: var(--danger-line);
-  --tile-solid: var(--google-red);
+.service-sheet .profile-grid > a:nth-child(4n + 3) {
+  --tile-ink: var(--warn-text); --tile-bg: var(--warn-bg); --tile-line: var(--warn-line);
 }
-:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
-       .problem-pills > .problem-pill, .district-grid > .district-card,
-       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
-       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 3) {
-  --tile-ink: var(--warn-text);
-  --tile-bg: var(--warn-bg);
-  --tile-line: var(--warn-line);
-  --tile-solid: var(--google-yellow);
+.service-sheet .profile-grid > a:nth-child(4n + 4) {
+  --tile-ink: var(--success); --tile-bg: var(--success-bg); --tile-line: var(--success-line);
 }
-:where(.service-strip > .service-card, .service-sheet .profile-grid > a,
-       .problem-pills > .problem-pill, .district-grid > .district-card,
-       .brand-group-grid > .brand-card, .grid-2 > .card, .grid-3 > .card,
-       .grid-4 > .card, .article-main > .content-box):nth-child(4n + 4) {
-  --tile-ink: var(--success);
-  --tile-bg: var(--success-bg);
-  --tile-line: var(--success-line);
-  --tile-solid: var(--google-green);
+.service-sheet .profile-grid > a {
+  background: var(--tile-bg); border-color: var(--tile-line); color: var(--tile-ink);
+}
+.service-sheet .profile-grid > a:hover, .service-sheet .profile-grid > a:focus-visible {
+  border-color: var(--tile-ink); color: var(--tile-ink);
+}
+.service-sheet-browser { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.service-sheet-browser .profile-panel { flex: 1; }
+.service-sheet-close {
+  flex: 0 0 36px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: var(--cloud); color: var(--ink); font-size: 1.5rem; cursor: pointer;
 }
 .service-strip > .service-card.is-active {
-  border-color: var(--tile-ink);
-  box-shadow: 0 0 0 3px var(--tile-line), var(--shadow-md);
+  border-color: var(--brand-link); box-shadow: 0 0 0 2px var(--accent-line), var(--shadow-md);
 }
-.service-strip .service-card-name { color: var(--tile-ink); }
-.service-sheet .profile-grid > a,
+.service-strip .service-card-name { color: var(--ink); }
 .problem-pills > .problem-pill {
-  background: var(--tile-bg);
-  border-color: var(--tile-line);
-  color: var(--tile-ink);
+  background: var(--cloud); border-color: var(--line); color: var(--ink-secondary);
 }
-.service-sheet .profile-grid > a:hover,
-.service-sheet .profile-grid > a:focus-visible,
-.problem-pills > .problem-pill:hover,
-.problem-pills > .problem-pill:focus-visible {
-  background: var(--tile-bg);
-  border-color: var(--tile-ink);
-  color: var(--tile-ink);
+.problem-pills > .problem-pill:hover, .problem-pills > .problem-pill:focus-visible {
+  background: var(--badge-bg); border-color: var(--accent-line); color: var(--brand-link);
 }
-.district-grid > .district-card,
-.brand-group-grid > .brand-card,
-.grid-2 > .card, .grid-3 > .card, .grid-4 > .card {
-  border-top: 3px solid var(--tile-solid);
-}
-.article-main > .content-box h2 {
-  color: var(--tile-ink);
-  border-bottom-color: var(--tile-line);
-}
-html[data-theme="dark"] {
-  --google-blue: #8ab4f8;
-  --google-red: #f28b82;
-  --google-yellow: #fdd663;
-  --google-green: #81c995;
-}
+.district-grid > .district-card, .brand-group-grid > .brand-card,
+.grid-2 > .card, .grid-3 > .card, .grid-4 > .card { border-top: 1px solid var(--line); }
+.article-main > .content-box h2 { color: var(--ink); border-bottom-color: var(--line); }
 
 /* Leave vertical gestures to the browser for native pull-to-refresh. */
 .home-page .service-strip {
@@ -1631,11 +1623,16 @@ html[data-theme="dark"] {
     height: 100%;
     max-height: 360px;
   }
-  .home-page .service-card-trigger { flex: 1 1 0; }
-  .home-page .service-card-img-wrap {
+  .home-page .service-card-trigger {
+    display: grid;
     flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr) 3.5rem 2.7rem;
+  }
+  .home-page .service-card-img-wrap {
+    height: 100%;
     aspect-ratio: auto;
   }
+  .home-page .service-card-sub { padding-bottom: 8px; line-height: 1.25; }
 }
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
   .home-page .service-strip { cursor: grab; user-select: none; }
@@ -1647,36 +1644,26 @@ html[data-theme="dark"] {
   }
 }
 
-/* The badge follows the selected card while its labels retain their colors. */
-.home-heading[data-active-accent="blue"] { --kicker-ink: var(--brand-link); --kicker-bg: var(--badge-bg); --kicker-line: var(--accent-line); }
-.home-heading[data-active-accent="red"] { --kicker-ink: var(--danger); --kicker-bg: var(--danger-bg); --kicker-line: var(--danger-line); }
-.home-heading[data-active-accent="yellow"] { --kicker-ink: var(--warn-text); --kicker-bg: var(--warn-bg); --kicker-line: var(--warn-line); }
-.home-heading[data-active-accent="green"] { --kicker-ink: var(--success); --kicker-bg: var(--success-bg); --kicker-line: var(--success-line); }
+/* Keep the homepage heading and contact number legible in both themes. */
 .home-heading .kicker {
-  gap: 0.3em;
-  padding-inline: 9px;
-  background: var(--kicker-bg, var(--badge-bg));
-  border: 1px solid var(--kicker-line, var(--accent-line));
+  gap: 7px; padding: 6px 10px; background: var(--cloud);
+  border: 1px solid var(--line); color: var(--ink-secondary);
 }
-.home-heading .kicker svg { color: var(--kicker-ink, var(--brand-link)); }
-.kicker-blue, .phone-blue { color: var(--brand-link); }
-.kicker-red, .phone-red { color: var(--danger); }
-.kicker-yellow, .phone-yellow { color: var(--warn-text); }
-.kicker-green, .phone-green { color: var(--success); }
-.kicker-separator { color: var(--muted); }
-.intro-phone { font-variant-numeric: tabular-nums; }
-.intro-phone, .phone-number { white-space: nowrap; }
+.home-heading .kicker svg { color: var(--brand-link); }
+.home-heading h1.kicker {
+  font-size: clamp(10px, 2.7vw, 13px); font-weight: 650; line-height: 1.3;
+  letter-spacing: 0; text-transform: none; white-space: normal;
+}
+.intro-phone { color: var(--brand-link); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hero-contact { margin: 8px 0 14px; color: var(--muted); }
+.hero-contact a { font-weight: 700; white-space: nowrap; }
+.service-card-trigger:hover { color: var(--ink); }
+.dock-item-home svg { stroke: currentColor; }
+.dock-item-call svg { fill: currentColor; }
+.floating-dock [data-dock-menu] svg rect { stroke: currentColor; }
 @media (max-width: 768px) {
   .home-page .home-intro .intro-phone { font-size: clamp(1.3rem, 6vw, 2.1rem); }
 }
-
-/* Reuse the four colors in the home and call icons. */
-.dock-stop-blue { stop-color: var(--brand-link); }
-.dock-stop-red { stop-color: var(--danger); }
-.dock-stop-yellow { stop-color: var(--warn-text); }
-.dock-stop-green { stop-color: var(--success); }
-.dock-item-home svg { stroke: url(#dock-palette-gradient); }
-.dock-item-call svg { fill: url(#dock-palette-gradient); }
 @media (forced-colors: active) {
   .dock-item-home svg { stroke: currentColor; }
   .dock-item-call svg { fill: currentColor; }
