@@ -10,7 +10,7 @@
   var CONFIG = window.HOMECARE_CONFIG || {
     brand: "HomeCare Solutions Nepal",
     url: "https://homecaresolutions.store",
-    phoneDisplay: "+977-9705599988",
+    phoneDisplay: "+977 9705599988",
     phoneShort: "9705599988",
     phoneHref: "tel:+9779705599988",
     whatsappNumber: "9779705599988",
@@ -76,28 +76,7 @@
         grid.scrollLeft = target;
       }, { passive: false });
     });
-    dockSheet.querySelectorAll("[data-profile-tab]").forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        var index = tab.getAttribute("data-profile-tab");
-        dockSheet.querySelectorAll("[data-profile-tab]").forEach(function (item) {
-          item.setAttribute("aria-selected", String(item === tab));
-        });
-        dockSheet.querySelectorAll("[data-profile-panel]").forEach(function (panel) {
-          panel.hidden = panel.getAttribute("data-profile-panel") !== index;
-        });
-      });
-    });
   }
-
-  document.querySelectorAll('a[href="#areas"]').forEach(function (link) {
-    if (!document.body.classList.contains("home-page") || !dockMenuBtn) return;
-    link.addEventListener("click", function (event) {
-      event.preventDefault();
-      if (dockMenuBtn.getAttribute("aria-expanded") !== "true") dockMenuBtn.click();
-      var tab = dockSheet.querySelector('[data-profile-tab="1"]');
-      if (tab) tab.click();
-    });
-  });
 
   if (dockMenuBtn && dockSheet) {
     function setSheet(open) {
@@ -196,7 +175,7 @@
     applyFilter();
   });
 
-  // Keep the service nearest the center in sync with its heading and links.
+  // Keep the selected service in sync with hover, focus and native scrolling.
   var strip = document.querySelector("[data-service-strip]");
   var panel = document.querySelector("[data-selected-service-panel]");
   if (strip && panel) {
@@ -205,13 +184,10 @@
     var guide = panel.querySelector("[data-selected-guide]");
     var issues = panel.querySelector("[data-selected-problems]");
     var dockWa = document.querySelector("[data-dock-wa]");
-    var previous = document.querySelector("[data-strip-prev]");
-    var next = document.querySelector("[data-strip-next]");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var selected = -1;
-    var positions = [], requested = null, selectionFrame = 0, settleTimer = 0;
-    var drag = null, ignoreClickUntil = 0;
-    var wheelAmount = 0, wheelLocked = false, wheelTimer = 0;
+    var selected = -1, positions = [], requested = null;
+    var selectionFrame = 0, settleTimer = 0, ignoreClickUntil = 0;
+    var drag = null, mousePoint = null;
 
     function fitHeading() {
       if (!heading) return;
@@ -255,19 +231,20 @@
           issues.appendChild(link);
         });
       }
-      if (previous) previous.disabled = index === 0;
-      if (next) next.disabled = index === cards.length - 1;
     }
 
     function measureCards() {
       var bounds = strip.getBoundingClientRect();
-      var startAligned = window.getComputedStyle(strip).getPropertyValue("--start-aligned").trim() === "1";
+      var style = window.getComputedStyle(strip);
+      var startAligned = style.getPropertyValue("--start-aligned").trim() === "1";
+      var inset = parseFloat(style.paddingLeft) || 0;
       var limit = Math.max(0, strip.scrollWidth - strip.clientWidth);
-      positions = cards.map(function (card, index) {
-        if (startAligned && index === 0) return 0;
+      positions = cards.map(function (card) {
         var rect = card.getBoundingClientRect();
-        var center = strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2;
-        return Math.max(0, Math.min(limit, center));
+        var target = startAligned
+          ? strip.scrollLeft + rect.left - bounds.left - inset
+          : strip.scrollLeft + rect.left + rect.width / 2 - bounds.left - bounds.width / 2;
+        return Math.max(0, Math.min(limit, target));
       });
     }
 
@@ -280,80 +257,98 @@
       return best;
     }
 
+    function cardAtPointer() {
+      if (!mousePoint) return -1;
+      var target = document.elementFromPoint(mousePoint.x, mousePoint.y);
+      var card = target && target.closest("[data-service-card]");
+      return card ? cards.indexOf(card) : -1;
+    }
+
+    function syncScrollSelection() {
+      var hovered = drag && drag.moved ? -1 : cardAtPointer();
+      select(hovered >= 0 ? hovered : nearest());
+    }
+
     function scheduleSettle() {
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(function () {
-        if (drag && drag.moved) return;
         requested = null;
-        strip.classList.remove("is-manual-scroll");
-        select(nearest());
-      }, 160);
+      }, 180);
     }
 
-    function centerCard(index, instant) {
+    function showCard(index) {
       index = Math.max(0, Math.min(cards.length - 1, index));
       if (!cards[index]) return;
-      requested = index;
       select(index);
-      strip.scrollTo({
-        left: positions[index],
-        behavior: instant || reducedMotion ? "auto" : "smooth"
-      });
+      var bounds = strip.getBoundingClientRect();
+      var rect = cards[index].getBoundingClientRect();
+      if (rect.left >= bounds.left && rect.right <= bounds.right) return;
+      requested = index;
+      strip.scrollTo({ left: positions[index], behavior: reducedMotion ? "auto" : "smooth" });
       scheduleSettle();
     }
 
-    // Follow the actual scroll position, including native touch and trackpad swipes.
     strip.addEventListener("scroll", function () {
       if (!selectionFrame) selectionFrame = window.requestAnimationFrame(function () {
         selectionFrame = 0;
-        if (requested === null) select(nearest());
+        if (requested === null) syncScrollSelection();
       });
-      if (!drag || !drag.moved) scheduleSettle();
+      if (requested !== null) scheduleSettle();
     }, { passive: true });
 
     function takeOverScroll() {
-      if (requested !== null) {
-        requested = null;
-        select(nearest());
-      }
+      requested = null;
       window.clearTimeout(settleTimer);
     }
-    strip.addEventListener("touchstart", takeOverScroll, { passive: true });
+    strip.addEventListener("touchstart", function () {
+      mousePoint = null;
+      takeOverScroll();
+    }, { passive: true });
+    strip.addEventListener("wheel", takeOverScroll, { passive: true });
 
-    // Mouse dragging is optional. Touch and pen gestures use the browser scroller.
     if (window.PointerEvent) {
+      strip.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
+        mousePoint = { x: event.clientX, y: event.clientY };
+        if (!drag && requested === null) {
+          var index = cardAtPointer();
+          if (index >= 0) select(index);
+        }
+      });
+      strip.addEventListener("pointerleave", function () {
+        if (!drag) mousePoint = null;
+      });
       strip.addEventListener("pointerdown", function (event) {
         takeOverScroll();
         if (event.pointerType !== "mouse" || event.button !== 0) return;
-        drag = { id: event.pointerId, x: event.clientX, scroll: strip.scrollLeft, index: selected, moved: false };
+        mousePoint = { x: event.clientX, y: event.clientY };
+        drag = { id: event.pointerId, x: event.clientX, scroll: strip.scrollLeft, moved: false };
       });
       window.addEventListener("pointermove", function (event) {
         if (!drag || event.pointerId !== drag.id) return;
         var dx = event.clientX - drag.x;
-        if (!drag.moved) {
-          if (Math.abs(dx) < 6) return;
+        if (!drag.moved && Math.abs(dx) >= 6) {
           drag.moved = true;
           strip.classList.add("is-manual-scroll");
-          drag.scroll = strip.scrollLeft + dx;
           if (strip.setPointerCapture) strip.setPointerCapture(event.pointerId);
         }
+        if (!drag.moved) return;
         event.preventDefault();
-        var lower = Math.min(drag.scroll, positions[Math.max(0, drag.index - 1)]);
-        var upper = Math.max(drag.scroll, positions[Math.min(cards.length - 1, drag.index + 1)]);
-        strip.scrollLeft = Math.max(lower, Math.min(upper, drag.scroll - dx));
+        mousePoint = { x: event.clientX, y: event.clientY };
+        strip.scrollLeft = drag.scroll - dx;
       }, { passive: false });
-      function finishDrag(event, cancelled) {
+      function finishDrag(event) {
         if (!drag || event.pointerId !== drag.id) return;
-        var current = drag;
+        var moved = drag.moved;
         drag = null;
-        if (!current.moved) return;
+        if (!moved) return;
         ignoreClickUntil = Date.now() + 350;
-        var dx = event.clientX - current.x;
-        var step = !cancelled && Math.abs(dx) >= 35 ? (dx < 0 ? 1 : -1) : 0;
-        centerCard(current.index + step);
+        strip.classList.remove("is-manual-scroll");
+        strip.scrollTo({ left: strip.scrollLeft, behavior: "auto" });
+        syncScrollSelection();
       }
-      window.addEventListener("pointerup", function (event) { finishDrag(event, false); });
-      window.addEventListener("pointercancel", function (event) { finishDrag(event, true); });
+      window.addEventListener("pointerup", finishDrag);
+      window.addEventListener("pointercancel", finishDrag);
       strip.addEventListener("dragstart", function (event) { event.preventDefault(); });
       strip.addEventListener("click", function (event) {
         if (Date.now() < ignoreClickUntil) {
@@ -363,49 +358,30 @@
       }, true);
     }
 
-    // Step once per wheel or trackpad gesture. Touch scrolling remains native.
-    strip.addEventListener("wheel", function (event) {
-      if (event.ctrlKey || drag) return;
-      var movement = Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!movement) return;
-      event.preventDefault();
-      var delta = movement * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientWidth : 1);
-      if (wheelAmount && Math.sign(delta) !== Math.sign(wheelAmount)) wheelAmount = 0;
-      wheelAmount += delta;
-      if (!wheelLocked && Math.abs(wheelAmount) >= 28) {
-        centerCard(selected + (wheelAmount > 0 ? 1 : -1));
-        wheelLocked = true;
-      }
-      window.clearTimeout(wheelTimer);
-      wheelTimer = window.setTimeout(function () { wheelAmount = 0; wheelLocked = false; }, 160);
-    }, { passive: false });
-
-    cards.forEach(function (card, i) {
-      card.querySelector("button").addEventListener("click", function () { centerCard(i); });
+    cards.forEach(function (card, index) {
+      var button = card.querySelector("button");
+      card.addEventListener("pointerenter", function (event) {
+        if (event.pointerType !== "mouse" || drag || requested !== null) return;
+        mousePoint = { x: event.clientX, y: event.clientY };
+        select(index);
+      });
+      button.addEventListener("focus", function () { select(index); });
+      button.addEventListener("click", function () { showCard(index); });
     });
-    if (previous) previous.addEventListener("click", function () { centerCard(selected - 1); });
-    if (next) next.addEventListener("click", function () { centerCard(selected + 1); });
     document.addEventListener("keydown", function (event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       if (dockSheet && !dockSheet.hidden) return;
       var target = event.target;
-      if (target instanceof Element) {
-        if (target.closest("input, textarea, select, [contenteditable]")) return;
-        if (target.closest("a, button") && !strip.contains(target) && target !== previous && target !== next &&
-            !(previous && previous.contains(target)) && !(next && next.contains(target))) return;
-      }
+      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable], a, button") && !strip.contains(target)) return;
       event.preventDefault();
       var index = Math.max(0, Math.min(cards.length - 1, selected + (event.key === "ArrowRight" ? 1 : -1)));
-      centerCard(index);
-      if (target instanceof Element && (strip.contains(target) || target === previous || target === next)) {
-        cards[index].querySelector("button").focus({ preventScroll: true });
-      }
+      showCard(index);
+      if (target instanceof Element && strip.contains(target)) cards[index].querySelector("button").focus({ preventScroll: true });
     });
     window.addEventListener("resize", function () {
       measureCards();
       fitHeading();
-      if (selected >= 0) centerCard(selected, true);
     }, { passive: true });
     measureCards();
     select(0);

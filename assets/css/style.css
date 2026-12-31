@@ -417,29 +417,6 @@ html[data-theme="dark"] .btn-whatsapp-solid:hover { background: #137333; }
   line-height: 1.25;
 }
 .service-card-sub { margin: 0; padding: 0 16px 15px; color: var(--muted); font-size: 0.87rem; }
-.strip-nav-btn {
-  display: none;
-  position: absolute;
-  top: 45%;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--white);
-  color: var(--ink);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-}
-.strip-nav-btn:disabled { opacity: 0.35; cursor: default; }
-.strip-nav-prev { left: 0; }
-.strip-nav-next { right: 0; }
-@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
-  .strip-nav-btn { display: inline-flex; }
-}
 .home-heading .kicker {
   display: inline-flex;
   align-items: center;
@@ -1284,9 +1261,7 @@ body:not(.home-page) .site-header .nav-desktop { display: none; }
 .profile-header img, .dock-profile-icon { border-radius:50%; object-fit:cover; }
 .profile-header strong, .profile-header small { display:block; }
 .profile-header small { color:var(--muted); }
-.profile-tabs, .profile-social { display:flex; gap:6px; }
-.profile-tabs button { flex:1; border:0; padding:9px 4px; border-radius:10px; background:transparent; color:var(--muted); cursor:pointer; }
-.profile-tabs button[aria-selected="true"] { background:var(--badge-bg); color:var(--brand-link); }
+.profile-social { display:flex; gap:6px; }
 .profile-panel { padding:12px; }
 .profile-panel[hidden] { display:none; }
 .profile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
@@ -1295,7 +1270,15 @@ body:not(.home-page) .site-header .nav-desktop { display: none; }
 .dock-item:has(.dock-profile-icon) { font-size:9px; }
 
 .profile-ready .home-page main > .section, .profile-ready .home-page .site-footer { display:none; }
-/* Service and area browser */
+/* The header's Areas link opens the existing area directory. */
+.profile-ready .home-page:has(#areas:target) {
+  height: auto;
+  min-height: 100dvh;
+}
+.profile-ready .home-page:has(#areas:target) main { display: block; overflow: visible; }
+.profile-ready .home-page:has(#areas:target) .home-hero-section { display: none; }
+.profile-ready .home-page main > #areas:target { display: block; }
+/* Service browser */
 .service-sheet[hidden] { display: none !important; }
 .service-sheet {
   width: min(620px, calc(100% - 24px));
@@ -1317,8 +1300,6 @@ body:not(.home-page) .site-header .nav-desktop { display: none; }
   border: 0; border-radius: 50%; width: 36px; height: 36px;
   background: var(--cloud); color: var(--ink); font-size: 1.5rem; cursor: pointer;
 }
-.service-sheet .profile-tabs { gap: 6px; }
-.service-sheet .profile-tabs button { min-height: 42px; font-weight: 700; }
 .service-sheet .profile-panel { padding: 0; min-width: 0; }
 .service-sheet .profile-grid {
   display: flex;
@@ -1389,7 +1370,8 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   padding-bottom: calc(86px + env(safe-area-inset-bottom));
 }
 .home-page .site-header { flex: 0 0 auto; }
@@ -1397,7 +1379,7 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
   display: flex;
   flex: 1 1 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 .home-page .home-hero-section {
   display: flex;
@@ -1615,34 +1597,44 @@ html[data-theme="dark"] {
   --google-green: #81c995;
 }
 
-/* Native touch scrolling keeps momentum and snaps to each card. */
+/* Leave vertical gestures to the browser for native pull-to-refresh. */
 .home-page .service-strip {
   touch-action: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: auto;
   -webkit-overflow-scrolling: touch;
 }
-.home-page .service-strip > .service-card { scroll-snap-align: center; scroll-snap-stop: always; }
+.home-page .service-strip > .service-card { scroll-snap-align: center; }
 .home-page .service-strip.is-manual-scroll { scroll-snap-type: none; cursor: grabbing; }
 .home-page .service-strip img { -webkit-user-drag: none; }
 @media (min-width: 769px) and (min-height: 501px) {
   .home-page .site-header .container,
   .home-page .home-hero-section > .container { max-width: none; }
   .home-page .home-hero-section > .container { max-height: none; }
+}
+@media (min-width: 769px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
   .home-page .service-strip {
-    --card-width: max(36vw, clamp(340px, 42vw, 760px));
+    --card-width: clamp(260px, min(27vw, 40vh), 360px);
     --strip-edge: max(clamp(16px, 2.2vw, 36px), env(safe-area-inset-left));
     --start-aligned: 1;
     flex: 0 0 100vw;
     width: 100vw;
     margin-inline: calc(50% - 50vw);
     padding-inline-start: var(--strip-edge);
-    padding-inline-end: calc((100vw - var(--card-width)) / 2);
-    scroll-padding-inline: 0;
+    padding-inline-end: var(--strip-edge);
+    scroll-padding-inline: var(--strip-edge);
+    scroll-snap-type: x proximity;
+    align-items: center;
   }
-  .home-page .service-strip > .service-card:first-child {
+  .home-page .service-strip > .service-card {
     scroll-snap-align: start;
-    scroll-margin-inline-start: var(--strip-edge);
+    height: 100%;
+    max-height: 360px;
+  }
+  .home-page .service-card-trigger { flex: 1 1 0; }
+  .home-page .service-card-img-wrap {
+    flex: 1 1 0;
+    aspect-ratio: auto;
   }
 }
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
@@ -1673,7 +1665,7 @@ html[data-theme="dark"] {
 .kicker-green, .phone-green { color: var(--success); }
 .kicker-separator { color: var(--muted); }
 .intro-phone { font-variant-numeric: tabular-nums; }
-.phone-number { white-space: nowrap; }
+.intro-phone, .phone-number { white-space: nowrap; }
 @media (max-width: 768px) {
   .home-page .home-intro .intro-phone { font-size: clamp(1.3rem, 6vw, 2.1rem); }
 }

@@ -360,7 +360,7 @@ def build_json_ld(item: dict, cat: dict, canonical: str, og_image_url: str | Non
             "@type": "HomeAndConstructionBusiness",
             "@id": f"{SITE_URL}/#business",
             "name": BUSINESS_NAME,
-            "telephone": PHONE_DISPLAY,
+            "telephone": SITE_CONFIG["phoneHref"].split(":", 1)[1],
             "email": BUSINESS_EMAIL,
             "url": f"{SITE_URL}/",
             "address": {
@@ -752,7 +752,7 @@ def build_json_ld_ne(item: dict, cat: dict, canonical: str, og_image_url: str | 
             "@type": "HomeAndConstructionBusiness",
             "@id": f"{SITE_URL}/#business",
             "name": BUSINESS_NAME,
-            "telephone": PHONE_DISPLAY,
+            "telephone": SITE_CONFIG["phoneHref"].split(":", 1)[1],
             "email": BUSINESS_EMAIL,
             "url": f"{SITE_URL}/",
             "address": {

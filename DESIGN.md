@@ -12,13 +12,13 @@ inspection. The local stylesheet and page markup define the implementation.
   card and Services icon. Collections and issue links cycle through subtle
   tints with readable text colors. Red and yellow also mark errors and warnings.
   Green identifies WhatsApp. Roboto and Noto Sans Devanagari support both languages.
-- The home showcase fits the viewport above the dock. On desktop the strip
-  starts at the screen edge and centers subsequent selections. Swipes, wheel
-  gestures and arrow keys move one card at a time. The selection updates the
+- The home showcase fits the viewport above the dock. Desktop cards select on
+  hover and support mouse dragging, horizontal scrolling and arrow keys.
+  Touch uses native scrolling and snaps to cards. The selection updates the
   heading, badge accent, issue links, guide link and WhatsApp message together.
-- Services and Areas use equal-height text cards in horizontally scrolling lists.
-  Full-width language and appearance controls sit below the lists. Footer
-  service links are text only.
+- The floating Services panel contains a horizontal service list with language
+  and appearance controls below it. The header's Areas link opens the area
+  directory. Footer service links are text only.
 - Keep shared behavior in `assets/js/main.js` and styles in
   `assets/css/style.css`. Preserve the corresponding controls in both templates.
 
