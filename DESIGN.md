@@ -4,12 +4,12 @@ The [public site](https://homecaresolutions.store/) was reviewed through its
 page text and extracted branding. Its screenshot was unavailable for local
 inspection. The local stylesheet and page markup define the implementation.
 
-- Light surfaces use `#f8f9fa`, `#f1f3f4` and white, with text `#202124`,
-  borders `#dadce0`, and blue actions `#0b57d0`.
-- Dark surfaces use `#202124` and `#303134`, with text `#e8eaed` and links
-  `#8ab4f8`. Green marks WhatsApp, while red and yellow indicate status.
-- The four Google colors appear as a small accent on the brand mark and selected
-  home card and Services icon. Roboto and Noto Sans Devanagari support English and Nepali.
+- Light surfaces use neutral `#f7f7f7`, `#f0f0f0` and white, with text
+  `#212121`, borders `#dadada` and green actions `#137333`.
+- Dark surfaces use `#212121` and `#303030`, with text `#e8e8e8` and links
+  `#81c995`. Green marks actions, red indicates errors, and yellow marks warnings.
+- Green, red and yellow accents appear on the brand mark, selected home card
+  and Services icon. Roboto and Noto Sans Devanagari support English and Nepali.
 - The home showcase fits the viewport above the dock. The service strip updates
   the heading, issue links, guide link and WhatsApp message together.
 - Services and Areas use equal-height text cards in horizontally scrolling lists.
