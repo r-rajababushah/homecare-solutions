@@ -23,30 +23,38 @@
   };
   window.HOMECARE_CONFIG = CONFIG;
 
-  // Sync theme button ARIA state (click delegation + zero-flash init live in <head>)
-  var themeBtns = document.querySelectorAll("[data-theme-toggle]");
-  if (themeBtns.length > 0) {
-    var initDark = document.documentElement.getAttribute("data-theme") === "dark";
-    themeBtns.forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(initDark));
-      btn.setAttribute("aria-label", initDark ? "Switch to light theme" : "Switch to dark theme");
-      btn.setAttribute("title", initDark ? "Light theme" : "Dark theme");
+  // Dock "More" floating glass popover (Service Areas + Language switcher on mobile)
+  var dockMoreBtn = document.querySelector("[data-dock-more]");
+  var dockPopover = document.querySelector("[data-dock-popover]");
+  if (dockMoreBtn && dockPopover) {
+    function setDockMenu(open) {
+      dockPopover.classList.toggle("is-open", open);
+      dockPopover.setAttribute("aria-hidden", String(!open));
+      dockMoreBtn.setAttribute("aria-expanded", String(open));
+      dockMoreBtn.classList.toggle("is-active", open);
+    }
+    dockMoreBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setDockMenu(!dockPopover.classList.contains("is-open"));
     });
-  }
-
-  // Mobile menu drawer
-  var toggle = document.querySelector("[data-nav-toggle]");
-  var drawer = document.querySelector("[data-mobile-drawer]");
-  if (toggle && drawer) {
-    toggle.addEventListener("click", function () {
-      var isOpen = drawer.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(isOpen));
-    });
-    drawer.querySelectorAll("a").forEach(function (link) {
+    dockPopover.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
-        drawer.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
+        setDockMenu(false);
       });
+    });
+    document.addEventListener("click", function (e) {
+      if (
+        dockPopover.classList.contains("is-open") &&
+        !dockPopover.contains(e.target) &&
+        !dockMoreBtn.contains(e.target)
+      ) {
+        setDockMenu(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && dockPopover.classList.contains("is-open")) {
+        setDockMenu(false);
+      }
     });
   }
 
@@ -108,11 +116,11 @@
     applyFilter();
   });
 
-  // Infinite-loop Service Card Strip + Top Problems pills + 60fps scroll physics
+  // Finite horizontal Service Card Strip + Top Problems pills + 60fps scroll physics
   var strip = document.querySelector("[data-service-strip]");
   var panel = document.querySelector("[data-selected-service-panel]");
   if (strip && panel) {
-    var realCards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
+    var allCards = Array.prototype.slice.call(strip.querySelectorAll("[data-service-card]"));
     var titleEl = panel.querySelector("[data-selected-title]");
     var waEl = panel.querySelector("[data-selected-wa]");
     var guideEl = panel.querySelector("[data-selected-guide]");
@@ -121,98 +129,15 @@
     var nextBtn = document.querySelector("[data-strip-next]");
     var activeCard = null;
     var activeIndex = 0;
-    var isWrapping = false;
-    var setWidth = 0;
-    var leadingClones = [];
-    var trailingClones = [];
-    var allCards = realCards;
     var prefersReduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function makeClone(card, idx, isEdge) {
-      var clone = card.cloneNode(true);
-      clone.classList.add("is-clone");
-      clone.classList.remove("is-active");
-      clone.setAttribute("aria-hidden", "true");
-      clone.setAttribute("data-clone", "true");
-      clone.setAttribute("data-real-index", String(idx));
-      var btn = clone.querySelector(".service-card-trigger");
-      if (btn) {
-        btn.setAttribute("tabindex", "-1");
-        btn.setAttribute("aria-pressed", "false");
-      }
-      var img = clone.querySelector("img");
-      if (img && isEdge) {
-        img.setAttribute("loading", "eager");
-      }
-      return clone;
-    }
-
-    if (realCards.length > 1) {
-      var leadFrag = document.createDocumentFragment();
-      var trailFrag = document.createDocumentFragment();
-      realCards.forEach(function (card, i) {
-        card.setAttribute("data-real-index", String(i));
-        var lc = makeClone(card, i, i >= realCards.length - 4);
-        var tc = makeClone(card, i, i < 4);
-        leadingClones.push(lc);
-        trailingClones.push(tc);
-        leadFrag.appendChild(lc);
-        trailFrag.appendChild(tc);
-      });
-      strip.insertBefore(leadFrag, realCards[0]);
-      strip.appendChild(trailFrag);
-      allCards = leadingClones.concat(realCards, trailingClones);
-    }
-
-    function measureSetWidth() {
-      if (realCards.length > 1 && leadingClones.length > 0) {
-        setWidth = realCards[0].offsetLeft - leadingClones[0].offsetLeft;
-      } else {
-        setWidth = 0;
-      }
-      return setWidth;
-    }
-
-    function jumpScrollLeft(targetX) {
-      isWrapping = true;
-      var prevSnap = strip.style.scrollSnapType;
-      var prevBehavior = strip.style.scrollBehavior;
-      strip.style.scrollSnapType = "none";
-      strip.style.scrollBehavior = "auto";
-      strip.scrollLeft = targetX;
-      void strip.offsetLeft;
-      strip.style.scrollSnapType = prevSnap;
-      strip.style.scrollBehavior = prevBehavior;
-      isWrapping = false;
-    }
-
-    function normalizeToMiddle(force) {
-      if (setWidth <= 0) return;
-      var x = strip.scrollLeft;
-      var minX = force ? setWidth * 0.5 : setWidth * 0.15;
-      var maxX = force ? setWidth * 1.5 : setWidth * 1.85;
-      if (x < minX) {
-        var curIdx = activeCard ? allCards.indexOf(activeCard) : -1;
-        jumpScrollLeft(x + setWidth);
-        if (curIdx >= 0 && curIdx + realCards.length < allCards.length) {
-          activeCard = allCards[curIdx + realCards.length];
-        }
-      } else if (x >= maxX) {
-        var curIdx2 = activeCard ? allCards.indexOf(activeCard) : -1;
-        jumpScrollLeft(x - setWidth);
-        if (curIdx2 >= realCards.length) {
-          activeCard = allCards[curIdx2 - realCards.length];
-        }
-      }
-    }
 
     function updateProgressAndPhysics() {
       var bounds = strip.getBoundingClientRect();
       var center = bounds.left + bounds.width / 2;
 
-      if (prevBtn) prevBtn.classList.remove("is-disabled");
-      if (nextBtn) nextBtn.classList.remove("is-disabled");
+      if (prevBtn) prevBtn.classList.toggle("is-disabled", activeIndex <= 0);
+      if (nextBtn) nextBtn.classList.toggle("is-disabled", activeIndex >= allCards.length - 1);
 
       if (prefersReduced) return;
 
@@ -223,7 +148,7 @@
         var norm = (cardCenter - center) / Math.max(260, bounds.width * 0.55);
         var clamped = Math.max(-1.4, Math.min(1.4, norm));
         var absDist = Math.min(1, Math.abs(clamped));
-        var isCurrent = Number(card.getAttribute("data-real-index")) === activeIndex;
+        var isCurrent = card === activeCard;
 
         var scale = isCurrent ? 1 : 0.99 - absDist * 0.035;
         var opacity = isCurrent ? 1 : Math.max(0.68, 0.92 - absDist * 0.24);
@@ -258,19 +183,17 @@
 
     function selectCard(card, animate) {
       if (!card) return;
-      var nextRealIdx = Number(card.getAttribute("data-real-index"));
-      if (isNaN(nextRealIdx)) nextRealIdx = 0;
-      var changedService = activeCard === null || nextRealIdx !== activeIndex;
+      var nextIdx = allCards.indexOf(card);
+      if (nextIdx < 0) nextIdx = 0;
+      var changedService = activeCard === null || nextIdx !== activeIndex;
       activeCard = card;
-      activeIndex = nextRealIdx;
+      activeIndex = nextIdx;
 
       allCards.forEach(function (c) {
-        var isCurrent = Number(c.getAttribute("data-real-index")) === activeIndex;
+        var isCurrent = c === card;
         c.classList.toggle("is-active", isCurrent);
-        if (!c.hasAttribute("data-clone")) {
-          var btn = c.querySelector(".service-card-trigger");
-          if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
-        }
+        var btn = c.querySelector(".service-card-trigger");
+        if (btn) btn.setAttribute("aria-pressed", String(isCurrent));
       });
 
       if (!changedService) {
@@ -278,9 +201,8 @@
         return;
       }
 
-      var sourceCard = realCards[activeIndex] || card;
-      var name = sourceCard.getAttribute("data-name") || "Appliance Repair";
-      var guideHref = sourceCard.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
+      var name = card.getAttribute("data-name") || "Appliance Repair";
+      var guideHref = card.getAttribute("data-guide") || "services/ac-repair-kathmandu.html";
       var waUrl =
         "https://wa.me/" +
         window.HOMECARE_CONFIG.whatsappNumber +
@@ -293,7 +215,7 @@
       var dockWaEl = document.querySelector("[data-dock-wa]");
       if (dockWaEl) dockWaEl.href = waUrl;
 
-      renderProblemPills(sourceCard);
+      renderProblemPills(card);
 
       if (animate && !prefersReduced) {
         panel.classList.remove("is-switching");
@@ -305,14 +227,9 @@
     }
 
     function stepStrip(dir) {
-      normalizeToMiddle(true);
-      var idx = allCards.indexOf(activeCard);
-      if (idx < 0) idx = realCards.length > 0 ? allCards.indexOf(realCards[0]) : 0;
-      var targetIdx = idx + dir;
-      if (targetIdx < 0) targetIdx = 0;
-      if (targetIdx >= allCards.length) targetIdx = allCards.length - 1;
+      var targetIdx = Math.max(0, Math.min(allCards.length - 1, activeIndex + dir));
       var target = allCards[targetIdx];
-      if (!target) return;
+      if (!target || target === activeCard) return;
       selectCard(target, true);
       target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", inline: "center", block: "nearest" });
     }
@@ -349,14 +266,11 @@
     }
 
     var rafId = 0;
-    var settleTimer = 0;
     strip.addEventListener(
       "scroll",
       function () {
-        if (isWrapping) return;
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = window.requestAnimationFrame(function () {
-          normalizeToMiddle(false);
           updateProgressAndPhysics();
           var bounds = strip.getBoundingClientRect();
           var center = bounds.left + bounds.width / 2;
@@ -375,31 +289,13 @@
             selectCard(best, true);
           }
         });
-        if (settleTimer) clearTimeout(settleTimer);
-        settleTimer = setTimeout(function () {
-          normalizeToMiddle(true);
-          updateProgressAndPhysics();
-        }, 150);
       },
       { passive: true }
     );
-    strip.addEventListener("scrollend", function () {
-      if (isWrapping) return;
-      normalizeToMiddle(true);
-      updateProgressAndPhysics();
-    });
-    window.addEventListener("resize", function () {
-      measureSetWidth();
-      normalizeToMiddle(true);
-      updateProgressAndPhysics();
-    }, { passive: true });
+    window.addEventListener("resize", updateProgressAndPhysics, { passive: true });
 
-    if (realCards.length > 0) {
-      measureSetWidth();
-      if (setWidth > 0) {
-        jumpScrollLeft(setWidth);
-      }
-      selectCard(realCards[0], false);
+    if (allCards.length > 0) {
+      selectCard(allCards[0], false);
     }
   }
 
