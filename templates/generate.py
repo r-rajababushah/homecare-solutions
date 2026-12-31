@@ -11,6 +11,7 @@ import html
 import json
 from flatten_routes import flatten, public_path
 from build_sitemap import write_sitemap
+from prepare_navigation import prepare_navigation
 from pathlib import Path
 from urllib.parse import quote
 
@@ -932,7 +933,7 @@ def generate_config_js() -> None:
         "facebook": SITE_CONFIG["facebook"],
         "instagram": SITE_CONFIG["instagram"],
         "services": [
-            {**service, "page": public_path(Path(service["page"]).name)}
+            {**service, "page": public_path(Path(service["page"]).name) + ".html"}
             for service in SITE_CONFIG["services"]
         ],
     }
@@ -965,4 +966,5 @@ if __name__ == "__main__":
     generate_problems_ne()
     generate_robots_txt()
     flatten()
+    prepare_navigation()
     write_sitemap()

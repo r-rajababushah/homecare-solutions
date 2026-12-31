@@ -20,7 +20,8 @@ python3 serve.py
 ```
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The preview supports
-the extensionless URLs used in production.
+the extensionless URLs used in production. Page links and assets use paths
+to real files so navigation also works on ordinary static servers.
 
 After editing guide data or templates, rebuild and check the site
 
@@ -33,8 +34,9 @@ node --check assets/js/main.js
 To refresh only the sitemap, run `python3 templates/build_sitemap.py`.
 Use `--check` to verify it without writing. The sitemap lists canonical,
 indexable pages and omits modification dates until reliable dates are available.
-When changing shared CSS or JavaScript, update the asset version query strings
-in published HTML using the first eight characters of the file's SHA-256 hash.
+After changing shared CSS or JavaScript, run
+`python3 templates/prepare_navigation.py` to update asset versions in the
+published HTML. The full generator runs this automatically.
 
 ## Search visibility
 

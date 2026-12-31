@@ -185,7 +185,7 @@
     var dockWa = document.querySelector("[data-dock-wa]");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var selected = -1, positions = [], requested = null;
-    var selectionFrame = 0, settleTimer = 0, ignoreClickUntil = 0;
+    var selectionFrame = 0, settleTimer = 0, suppressDragClick = false;
     var drag = null, mousePoint = null;
 
     function fitHeading() {
@@ -314,6 +314,7 @@
         if (!drag) mousePoint = null;
       });
       strip.addEventListener("pointerdown", function (event) {
+        suppressDragClick = false;
         takeOverScroll();
         if (event.pointerType !== "mouse" || event.button !== 0) return;
         mousePoint = { x: event.clientX, y: event.clientY };
@@ -322,7 +323,7 @@
       window.addEventListener("pointermove", function (event) {
         if (!drag || event.pointerId !== drag.id) return;
         var dx = event.clientX - drag.x;
-        if (!drag.moved && Math.abs(dx) >= 6) {
+        if (!drag.moved && Math.abs(dx) >= 12) {
           drag.moved = true;
           strip.classList.add("is-manual-scroll");
           if (strip.setPointerCapture) strip.setPointerCapture(event.pointerId);
@@ -337,7 +338,8 @@
         var moved = drag.moved;
         drag = null;
         if (!moved) return;
-        ignoreClickUntil = Date.now() + 350;
+        suppressDragClick = true;
+        window.setTimeout(function () { suppressDragClick = false; }, 0);
         strip.classList.remove("is-manual-scroll");
         strip.scrollTo({ left: strip.scrollLeft, behavior: "auto" });
         syncScrollSelection();
@@ -346,9 +348,8 @@
       window.addEventListener("pointercancel", finishDrag);
       strip.addEventListener("dragstart", function (event) { event.preventDefault(); });
       strip.addEventListener("click", function (event) {
-        if (Date.now() < ignoreClickUntil) {
+        if (suppressDragClick && event.detail !== 0) {
           event.preventDefault();
-          event.stopImmediatePropagation();
         }
       }, true);
     }

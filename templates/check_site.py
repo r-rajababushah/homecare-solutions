@@ -57,15 +57,18 @@ class Page(HTMLParser):
         self._capture, self._text = None, []
 
 
-def local_file(url: str) -> Path | None:
+def local_file(url: str, allow_pretty: bool = False) -> Path | None:
     path = unquote(urlsplit(url).path)
     candidate = ROOT / path.lstrip("/")
     if path.endswith("/"):
         candidate /= "index.html"
     if candidate.is_file():
         return candidate
-    html = Path(str(candidate) + ".html")
-    return html if html.is_file() else None
+    if allow_pretty:
+        html = Path(str(candidate) + ".html")
+        if html.is_file():
+            return html
+    return None
 
 
 def main() -> None:
@@ -91,11 +94,15 @@ def main() -> None:
         if not page.canonicals:
             continue
         for link in page.links:
-            absolute = urljoin(page.canonicals[0], link)
+            # Resolve document links as a plain static server would. Absolute
+            # canonical and alternate URLs may use the host's clean routes.
+            is_absolute = bool(urlsplit(link).scheme)
+            base = SITE + "/" + path.relative_to(ROOT).as_posix()
+            absolute = urljoin(page.canonicals[0] if is_absolute else base, link)
             parts = urlsplit(absolute)
             if parts.scheme not in {"http", "https"} or parts.netloc != urlsplit(SITE).netloc:
                 continue
-            target = local_file(absolute)
+            target = local_file(absolute, allow_pretty=is_absolute)
             if target is None:
                 errors.append(f"{path.relative_to(ROOT)}: missing {link}")
             elif parts.fragment and target in pages and unquote(parts.fragment) not in pages[target].ids:
