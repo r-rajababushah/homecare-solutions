@@ -1521,7 +1521,7 @@ html[data-theme="dark"] .service-sheet-settings .dock-seg-btn.is-active {
 /* Keep a consistent space between the phone card and the floating dock. */
 @media (max-width: 768px) {
   .home-page {
-    --home-dock-gap: 24px;
+    --home-dock-gap: 10px;
     padding-bottom: calc(var(--dock-bottom) + var(--dock-height) + var(--home-dock-gap));
   }
   .home-page .home-hero-section {
