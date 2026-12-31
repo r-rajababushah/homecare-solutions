@@ -17,7 +17,7 @@ published homepage and floating Services window were reviewed on 31 December
 
 Teal marks interactive elements and the current service. Red and amber remain
 available for warnings and errors. WhatsApp uses green. The floating Services
-window retains its existing multicolor service cards and settings palette.
+window uses its own settings palette.
 
 ## Layout and behavior
 
@@ -28,8 +28,8 @@ window retains its existing multicolor service cards and settings palette.
   carousel naturally. Arrow keys also select cards when the carousel is focused.
 - Common issues and the WhatsApp message follow the selected service.
 - Keep the floating dock available for Home, Call, WhatsApp and Services.
-- The Services window contains a horizontal list and language and appearance
-  settings. The header’s Areas link opens the area directory.
+- The Services window contains language and appearance settings.
+- The top header is removed. The homepage’s location link opens the area directory.
 
 Shared styles live in `assets/css/style.css` and behavior in
 `assets/js/main.js`.
