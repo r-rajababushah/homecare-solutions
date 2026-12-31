@@ -290,6 +290,8 @@
       if (titleEl) titleEl.textContent = name;
       if (waEl) waEl.href = waUrl;
       if (guideEl) guideEl.href = guideHref;
+      var dockWaEl = document.querySelector("[data-dock-wa]");
+      if (dockWaEl) dockWaEl.href = waUrl;
 
       renderProblemPills(sourceCard);
 
