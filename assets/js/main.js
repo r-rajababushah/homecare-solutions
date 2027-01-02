@@ -492,7 +492,7 @@
             }
           });
         },
-        { threshold: 0.12 }
+        { threshold: 0.02 }
       );
       revealEls.forEach(function (el) {
         revObs.observe(el);
